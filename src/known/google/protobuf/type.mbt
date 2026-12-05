@@ -1125,7 +1125,7 @@ pub impl @reflect.Message for Type with fn descriptor(self) -> @reflect.MessageD
 ///|
 pub impl @reflect.Message for Type with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  type_type
+  TypeType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1556,7 +1556,7 @@ pub impl @reflect.Message for Field with fn descriptor(self) -> @reflect.Message
 ///|
 pub impl @reflect.Message for Field with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  field_type
+  FieldType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -2042,7 +2042,7 @@ pub impl @reflect.Message for Enum with fn descriptor(self) -> @reflect.MessageD
 ///|
 pub impl @reflect.Message for Enum with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  enum_type
+  EnumType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -2367,7 +2367,7 @@ pub impl @reflect.Message for EnumValue with fn descriptor(self) -> @reflect.Mes
 ///|
 pub impl @reflect.Message for EnumValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  enumValue_type
+  EnumValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -2649,7 +2649,7 @@ pub impl @reflect.Message for Option_ with fn descriptor(self) -> @reflect.Messa
 ///|
 pub impl @reflect.Message for Option_ with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  option__type
+  Option_Type::new() as &@reflect.MessageType
 }
 
 ///|

@@ -725,7 +725,7 @@ pub impl @reflect.Message for Api with fn descriptor(self) -> @reflect.MessageDe
 ///|
 pub impl @reflect.Message for Api with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  api_type
+  ApiType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1135,7 +1135,7 @@ pub impl @reflect.Message for Method with fn descriptor(self) -> @reflect.Messag
 ///|
 pub impl @reflect.Message for Method with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  method_type
+  MethodType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1418,7 +1418,7 @@ pub impl @reflect.Message for Mixin with fn descriptor(self) -> @reflect.Message
 ///|
 pub impl @reflect.Message for Mixin with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  mixin_type
+  MixinType::new() as &@reflect.MessageType
 }
 
 ///|

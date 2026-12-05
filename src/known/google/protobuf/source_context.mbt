@@ -173,7 +173,7 @@ pub impl @reflect.Message for SourceContext with fn descriptor(self) -> @reflect
 ///|
 pub impl @reflect.Message for SourceContext with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  sourceContext_type
+  SourceContextType::new() as &@reflect.MessageType
 }
 
 ///|

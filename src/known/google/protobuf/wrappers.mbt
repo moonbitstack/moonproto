@@ -517,7 +517,7 @@ pub impl @reflect.Message for DoubleValue with fn descriptor(self) -> @reflect.M
 ///|
 pub impl @reflect.Message for DoubleValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  doubleValue_type
+  DoubleValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -762,7 +762,7 @@ pub impl @reflect.Message for FloatValue with fn descriptor(self) -> @reflect.Me
 ///|
 pub impl @reflect.Message for FloatValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  floatValue_type
+  FloatValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1007,7 +1007,7 @@ pub impl @reflect.Message for Int64Value with fn descriptor(self) -> @reflect.Me
 ///|
 pub impl @reflect.Message for Int64Value with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  int64Value_type
+  Int64ValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1252,7 +1252,7 @@ pub impl @reflect.Message for UInt64Value with fn descriptor(self) -> @reflect.M
 ///|
 pub impl @reflect.Message for UInt64Value with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  uInt64Value_type
+  UInt64ValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1497,7 +1497,7 @@ pub impl @reflect.Message for Int32Value with fn descriptor(self) -> @reflect.Me
 ///|
 pub impl @reflect.Message for Int32Value with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  int32Value_type
+  Int32ValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1742,7 +1742,7 @@ pub impl @reflect.Message for UInt32Value with fn descriptor(self) -> @reflect.M
 ///|
 pub impl @reflect.Message for UInt32Value with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  uInt32Value_type
+  UInt32ValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1987,7 +1987,7 @@ pub impl @reflect.Message for BoolValue with fn descriptor(self) -> @reflect.Mes
 ///|
 pub impl @reflect.Message for BoolValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  boolValue_type
+  BoolValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -2232,7 +2232,7 @@ pub impl @reflect.Message for StringValue with fn descriptor(self) -> @reflect.M
 ///|
 pub impl @reflect.Message for StringValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  stringValue_type
+  StringValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -2477,7 +2477,7 @@ pub impl @reflect.Message for BytesValue with fn descriptor(self) -> @reflect.Me
 ///|
 pub impl @reflect.Message for BytesValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  bytesValue_type
+  BytesValueType::new() as &@reflect.MessageType
 }
 
 ///|

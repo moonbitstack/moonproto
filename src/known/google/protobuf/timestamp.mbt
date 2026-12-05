@@ -199,7 +199,7 @@ pub impl @reflect.Message for Timestamp with fn descriptor(self) -> @reflect.Mes
 ///|
 pub impl @reflect.Message for Timestamp with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  timestamp_type
+  TimestampType::new() as &@reflect.MessageType
 }
 
 ///|

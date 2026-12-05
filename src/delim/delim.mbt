@@ -161,7 +161,7 @@ pub fn BytesWriter::to_bytes(self : BytesWriter) -> Bytes {
 
 ///|
 pub impl Writer for BytesWriter with fn write(self, bytes : BytesView) -> Unit raise Refused {
-  self.buf.write_bytes(bytes)
+  self.buf.write_bytesview(bytes)
 }
 
 ///|

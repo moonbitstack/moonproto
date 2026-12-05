@@ -199,7 +199,7 @@ pub impl @reflect.Message for Any with fn descriptor(self) -> @reflect.MessageDe
 ///|
 pub impl @reflect.Message for Any with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  any_type
+  AnyType::new() as &@reflect.MessageType
 }
 
 ///|

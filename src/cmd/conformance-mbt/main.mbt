@@ -31,7 +31,7 @@ async fn read_frame(size : Int32) -> Bytes? {
   while have < size {
     match @stdio.stdin.read_some(max_len=size - have) {
       Some(chunk) => {
-        buf.write_bytes(chunk)
+        buf.write_bytesview(chunk)
         have = have + chunk.length()
       }
       None => return None
@@ -44,7 +44,7 @@ async fn read_frame(size : Int32) -> Bytes? {
 async fn write_frame(response : Bytes) -> Unit {
   let buf = Buffer()
   write_length(buf, response.length())
-  buf.write_bytes(response)
+  buf.write_bytesview(response)
   let bytes = buf.to_bytes()
   let mut written = 0
   while written < bytes.length() {

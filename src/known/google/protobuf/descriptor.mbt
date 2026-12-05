@@ -5529,7 +5529,7 @@ pub impl @reflect.Message for FileDescriptorSet with fn descriptor(self) -> @ref
 ///|
 pub impl @reflect.Message for FileDescriptorSet with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  fileDescriptorSet_type
+  FileDescriptorSetType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -6138,7 +6138,7 @@ pub impl @reflect.Message for FileDescriptorProto with fn descriptor(self) -> @r
 ///|
 pub impl @reflect.Message for FileDescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  fileDescriptorProto_type
+  FileDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -6781,7 +6781,7 @@ pub impl @reflect.Message for DescriptorProto with fn descriptor(self) -> @refle
 ///|
 pub impl @reflect.Message for DescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  descriptorProto_type
+  DescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -7200,7 +7200,7 @@ pub impl @reflect.Message for DescriptorProto_ExtensionRange with fn message_typ
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  descriptorProto_ExtensionRange_type
+  DescriptorProto_ExtensionRangeType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -7507,7 +7507,7 @@ pub impl @reflect.Message for DescriptorProto_ReservedRange with fn message_type
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  descriptorProto_ReservedRange_type
+  DescriptorProto_ReservedRangeType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -7869,7 +7869,7 @@ pub impl @reflect.Message for ExtensionRangeOptions with fn descriptor(self) -> 
 ///|
 pub impl @reflect.Message for ExtensionRangeOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  extensionRangeOptions_type
+  ExtensionRangeOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -8317,7 +8317,7 @@ pub impl @reflect.Message for ExtensionRangeOptions_Declaration with fn message_
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  extensionRangeOptions_Declaration_type
+  ExtensionRangeOptions_DeclarationType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -8773,7 +8773,7 @@ pub impl @reflect.Message for FieldDescriptorProto with fn descriptor(self) -> @
 ///|
 pub impl @reflect.Message for FieldDescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  fieldDescriptorProto_type
+  FieldDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -9207,7 +9207,7 @@ pub impl @reflect.Message for OneofDescriptorProto with fn descriptor(self) -> @
 ///|
 pub impl @reflect.Message for OneofDescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  oneofDescriptorProto_type
+  OneofDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -9604,7 +9604,7 @@ pub impl @reflect.Message for EnumDescriptorProto with fn descriptor(self) -> @r
 ///|
 pub impl @reflect.Message for EnumDescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  enumDescriptorProto_type
+  EnumDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -9939,7 +9939,7 @@ pub impl @reflect.Message for EnumDescriptorProto_EnumReservedRange with fn mess
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  enumDescriptorProto_EnumReservedRange_type
+  EnumDescriptorProto_EnumReservedRangeType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -10255,7 +10255,7 @@ pub impl @reflect.Message for EnumValueDescriptorProto with fn message_type(
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  enumValueDescriptorProto_type
+  EnumValueDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -10588,7 +10588,7 @@ pub impl @reflect.Message for ServiceDescriptorProto with fn descriptor(self) ->
 ///|
 pub impl @reflect.Message for ServiceDescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  serviceDescriptorProto_type
+  ServiceDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -10978,7 +10978,7 @@ pub impl @reflect.Message for MethodDescriptorProto with fn descriptor(self) -> 
 ///|
 pub impl @reflect.Message for MethodDescriptorProto with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  methodDescriptorProto_type
+  MethodDescriptorProtoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -11605,7 +11605,7 @@ pub impl @reflect.Message for FileOptions with fn descriptor(self) -> @reflect.M
 ///|
 pub impl @reflect.Message for FileOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  fileOptions_type
+  FileOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -12138,7 +12138,7 @@ pub impl @reflect.Message for MessageOptions with fn descriptor(self) -> @reflec
 ///|
 pub impl @reflect.Message for MessageOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  messageOptions_type
+  MessageOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -12720,7 +12720,7 @@ pub impl @reflect.Message for FieldOptions with fn descriptor(self) -> @reflect.
 ///|
 pub impl @reflect.Message for FieldOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  fieldOptions_type
+  FieldOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -13269,7 +13269,7 @@ pub impl @reflect.Message for FieldOptions_EditionDefault with fn message_type(
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  fieldOptions_EditionDefault_type
+  FieldOptions_EditionDefaultType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -13614,7 +13614,7 @@ pub impl @reflect.Message for FieldOptions_FeatureSupport with fn message_type(
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  fieldOptions_FeatureSupport_type
+  FieldOptions_FeatureSupportType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -13934,7 +13934,7 @@ pub impl @reflect.Message for OneofOptions with fn descriptor(self) -> @reflect.
 ///|
 pub impl @reflect.Message for OneofOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  oneofOptions_type
+  OneofOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -14338,7 +14338,7 @@ pub impl @reflect.Message for EnumOptions with fn descriptor(self) -> @reflect.M
 ///|
 pub impl @reflect.Message for EnumOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  enumOptions_type
+  EnumOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -14775,7 +14775,7 @@ pub impl @reflect.Message for EnumValueOptions with fn descriptor(self) -> @refl
 ///|
 pub impl @reflect.Message for EnumValueOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  enumValueOptions_type
+  EnumValueOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -15183,7 +15183,7 @@ pub impl @reflect.Message for ServiceOptions with fn descriptor(self) -> @reflec
 ///|
 pub impl @reflect.Message for ServiceOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  serviceOptions_type
+  ServiceOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -15582,7 +15582,7 @@ pub impl @reflect.Message for MethodOptions with fn descriptor(self) -> @reflect
 ///|
 pub impl @reflect.Message for MethodOptions with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  methodOptions_type
+  MethodOptionsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -16056,7 +16056,7 @@ pub impl @reflect.Message for UninterpretedOption with fn descriptor(self) -> @r
 ///|
 pub impl @reflect.Message for UninterpretedOption with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  uninterpretedOption_type
+  UninterpretedOptionType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -16371,7 +16371,7 @@ pub impl @reflect.Message for UninterpretedOption_NamePart with fn message_type(
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  uninterpretedOption_NamePart_type
+  UninterpretedOption_NamePartType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -16772,7 +16772,7 @@ pub impl @reflect.Message for FeatureSet with fn descriptor(self) -> @reflect.Me
 ///|
 pub impl @reflect.Message for FeatureSet with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  featureSet_type
+  FeatureSetType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -17309,7 +17309,7 @@ pub impl @reflect.Message for FeatureSet_VisibilityFeature with fn message_type(
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  featureSet_VisibilityFeature_type
+  FeatureSet_VisibilityFeatureType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -17596,7 +17596,7 @@ pub impl @reflect.Message for FeatureSet_ProtoLimitsFeature with fn message_type
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  featureSet_ProtoLimitsFeature_type
+  FeatureSet_ProtoLimitsFeatureType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -17934,7 +17934,7 @@ pub impl @reflect.Message for FeatureSetDefaults with fn descriptor(self) -> @re
 ///|
 pub impl @reflect.Message for FeatureSetDefaults with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  featureSetDefaults_type
+  FeatureSetDefaultsType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -18271,7 +18271,8 @@ pub impl @reflect.Message for FeatureSetDefaults_FeatureSetEditionDefault with f
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  featureSetDefaults_FeatureSetEditionDefault_type
+  FeatureSetDefaults_FeatureSetEditionDefaultType::new()
+  as &@reflect.MessageType
 }
 
 ///|
@@ -18591,7 +18592,7 @@ pub impl @reflect.Message for SourceCodeInfo with fn descriptor(self) -> @reflec
 ///|
 pub impl @reflect.Message for SourceCodeInfo with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  sourceCodeInfo_type
+  SourceCodeInfoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -18982,7 +18983,7 @@ pub impl @reflect.Message for SourceCodeInfo_Location with fn descriptor(self) -
 ///|
 pub impl @reflect.Message for SourceCodeInfo_Location with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  sourceCodeInfo_Location_type
+  SourceCodeInfo_LocationType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -19285,7 +19286,7 @@ pub impl @reflect.Message for GeneratedCodeInfo with fn descriptor(self) -> @ref
 ///|
 pub impl @reflect.Message for GeneratedCodeInfo with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  generatedCodeInfo_type
+  GeneratedCodeInfoType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -19639,7 +19640,7 @@ pub impl @reflect.Message for GeneratedCodeInfo_Annotation with fn message_type(
   self,
 ) -> &@reflect.MessageType {
   let _ = self
-  generatedCodeInfo_Annotation_type
+  GeneratedCodeInfo_AnnotationType::new() as &@reflect.MessageType
 }
 
 ///|

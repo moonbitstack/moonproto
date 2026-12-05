@@ -199,7 +199,7 @@ pub impl @reflect.Message for Duration with fn descriptor(self) -> @reflect.Mess
 ///|
 pub impl @reflect.Message for Duration with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  duration_type
+  DurationType::new() as &@reflect.MessageType
 }
 
 ///|

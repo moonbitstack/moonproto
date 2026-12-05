@@ -484,7 +484,7 @@ pub impl @reflect.Message for Struct with fn descriptor(self) -> @reflect.Messag
 ///|
 pub impl @reflect.Message for Struct with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  struct_type
+  StructType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -859,7 +859,7 @@ pub impl @reflect.Message for Value with fn descriptor(self) -> @reflect.Message
 ///|
 pub impl @reflect.Message for Value with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  value_type
+  ValueType::new() as &@reflect.MessageType
 }
 
 ///|
@@ -1191,7 +1191,7 @@ pub impl @reflect.Message for ListValue with fn descriptor(self) -> @reflect.Mes
 ///|
 pub impl @reflect.Message for ListValue with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  listValue_type
+  ListValueType::new() as &@reflect.MessageType
 }
 
 ///|

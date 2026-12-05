@@ -6,7 +6,7 @@ async fn main {
   let input = Buffer()
   while true {
     match @stdio.stdin.read_some() {
-      Some(chunk) => input.write_bytes(chunk)
+      Some(chunk) => input.write_bytesview(chunk)
       None => break
     }
   }

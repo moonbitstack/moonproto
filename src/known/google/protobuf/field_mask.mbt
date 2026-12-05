@@ -171,7 +171,7 @@ pub impl @reflect.Message for FieldMask with fn descriptor(self) -> @reflect.Mes
 ///|
 pub impl @reflect.Message for FieldMask with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  fieldMask_type
+  FieldMaskType::new() as &@reflect.MessageType
 }
 
 ///|

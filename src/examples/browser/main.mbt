@@ -35,6 +35,7 @@ fn hex(bytes : Bytes) -> String {
 ///|
 /// One message, three encodings. `name` is `full`, `unicode` or `empty`; an
 /// unknown name is read as `empty`.
+#export_name("sample")
 pub fn sample(name : String) -> String {
   let parsed = @parser.parse("envelope.proto", SCHEMA) catch {
     _ => abort("the pinned schema no longer parses")

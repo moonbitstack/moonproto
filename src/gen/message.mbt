@@ -1089,8 +1089,8 @@ fn emit_message_impl(
     "///|\npub impl @reflect.Message for " +
     name +
     " with fn message_type(self) -> &@reflect.MessageType {\n  let _ = self\n  " +
-    lower_name(name) +
-    "_type\n}\n\n",
+    name +
+    "Type::new() as &@reflect.MessageType\n}\n\n",
   )
   buf.write_string_utf8(
     "///|\npub impl @reflect.Message for " +

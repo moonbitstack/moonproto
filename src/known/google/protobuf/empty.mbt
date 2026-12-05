@@ -130,7 +130,7 @@ pub impl @reflect.Message for Empty with fn descriptor(self) -> @reflect.Message
 ///|
 pub impl @reflect.Message for Empty with fn message_type(self) -> &@reflect.MessageType {
   let _ = self
-  empty_type
+  EmptyType::new() as &@reflect.MessageType
 }
 
 ///|

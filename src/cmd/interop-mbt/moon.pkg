@@ -1,7 +1,6 @@
 // The MoonBit half of the protoc-gen-go interop check: read the shared text
 // fixture, encode it, and decode the bytes another implementation produced.
 import {
-  "moonbitlang/async",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",

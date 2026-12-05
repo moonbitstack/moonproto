@@ -165,8 +165,8 @@ pub fn[M : @reflect.Message] merge(
   let unknown = source.get_unknown().bytes()
   if unknown.length() > 0 {
     let joined = Buffer()
-    joined.write_bytes(destination.get_unknown().bytes())
-    joined.write_bytes(unknown)
+    joined.write_bytesview(destination.get_unknown().bytes())
+    joined.write_bytesview(unknown)
     destination.set_unknown(@reflect.RawFields::from_bytes(joined.to_bytes()))
   }
 }
@@ -358,7 +358,7 @@ fn encode_message(
   for field in sorted_fields(extensions) {
     encode_one_of(buf, message, field, opts, depth)
   }
-  buf.write_bytes(message.get_unknown().bytes())
+  buf.write_bytesview(message.get_unknown().bytes())
 }
 
 ///|
@@ -635,7 +635,7 @@ fn decode_message(
           err => raise Wire(err)
         }
         if !opts.discard_unknown {
-          unknown.write_bytes(bytes.exact_view(start=at, end=after))
+          unknown.write_bytesview(bytes.exact_view(start=at, end=after))
           has_unknown = true
         }
         at = after
@@ -649,8 +649,8 @@ fn decode_message(
   if has_unknown {
     let existing = message.get_unknown().bytes()
     let joined = Buffer()
-    joined.write_bytes(existing)
-    joined.write_bytes(unknown.to_bytes())
+    joined.write_bytesview(existing)
+    joined.write_bytesview(unknown.to_bytes())
     message.set_unknown(@reflect.RawFields::from_bytes(joined.to_bytes()))
   }
 }

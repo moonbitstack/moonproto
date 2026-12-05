@@ -113,7 +113,7 @@ async fn read_input() -> String {
   let buf = Buffer()
   while true {
     match @stdio.stdin.read_some() {
-      Some(chunk) => buf.write_bytes(chunk)
+      Some(chunk) => buf.write_bytesview(chunk)
       None => break
     }
   }

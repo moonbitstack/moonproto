@@ -160,7 +160,7 @@ pub fn append_fixed64(buf : Buffer, value : UInt64) -> Unit {
 /// Append a length-delimited body: a varint length then the bytes.
 pub fn append_bytes(buf : Buffer, value : BytesView) -> Unit {
   append_varint(buf, value.length().to_uint64())
-  buf.write_bytes(value)
+  buf.write_bytesview(value)
 }
 
 ///|
@@ -168,7 +168,7 @@ pub fn append_bytes(buf : Buffer, value : BytesView) -> Unit {
 pub fn append_string(buf : Buffer, value : StringView) -> Unit {
   let bytes = @utf8.encode(value)
   append_varint(buf, bytes.length().to_uint64())
-  buf.write_bytes(bytes)
+  buf.write_bytesview(bytes)
 }
 
 ///|
@@ -179,7 +179,7 @@ pub fn append_group(
   body : BytesView,
 ) -> Unit {
   append_tag(buf, number, StartGroup)
-  buf.write_bytes(body)
+  buf.write_bytesview(body)
   append_tag(buf, number, EndGroup)
 }
 
