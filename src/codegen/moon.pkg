@@ -1,0 +1,9 @@
+// Code generator translating `#proto.message`, `#proto.field`, `#proto.enum`, and
+// `#proto.value` attributes into typed `@wire` codecs using `moonast`.
+// https://github.com/moonbitstack/moonast
+
+import {
+  "moonbitstack/moonast/attr",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
+}

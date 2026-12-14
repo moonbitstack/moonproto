@@ -30,6 +30,7 @@ PACKAGES = [
     ("gen", "The protoc plugin protocol and the MoonBit code generator."),
     ("known", "The well-known types, generated from the schemas protobuf ships."),
     ("conformance", "The conformance protocol: read one format, write another."),
+    ("codegen", "Compile-time #proto.message and #proto.enum derivation via moonast."),
 ]
 
 DECL = re.compile(

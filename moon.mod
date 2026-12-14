@@ -51,6 +51,8 @@ source = "src"
 
 import {
   "moonbitlang/async@0.22.11",
+  "moonbitstack/moonast@0.3.3",
   "moonbitstack/moonbase@0.5.2",
   "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moonvar@0.3.3",
 }

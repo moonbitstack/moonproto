@@ -56,6 +56,7 @@
       <a href="#pkg-gen"><span class="n">21</span> gen</a>
       <a href="#pkg-known"><span class="n">5</span> known</a>
       <a href="#pkg-conformance"><span class="n">6</span> conformance</a>
+      <a href="#pkg-codegen"><span class="n">3</span> codegen</a>
     </div>
     <div class="rail-group">
       <b>Also</b>
@@ -2354,6 +2355,29 @@
         <summary><span class="kind fn">fn</span><span class="sname">test_descriptor</span><span class="sdoc">A message that exercises every scalar kind, a packed repeat, a map, a nested message, an enum…</span></summary>
         <div class="sym-body">
           <p>A message that exercises every scalar kind, a packed repeat, a map, a nested message, an enum and a oneof.</p><pre class="sig">pub fn test_descriptor() -&gt; @desc.FileDescriptorProto</pre>
+        </div>
+      </details>
+    </section>
+    <section id="pkg-codegen">
+      <div class="pkg-title"><h1>codegen</h1></div>
+      <p class="pkg-path">moonbitstack/moonproto/codegen</p>
+      <p style="color: var(--ink-2); max-width: 62ch; margin: 0 0 24px">Compile-time #proto.message and #proto.enum derivation via moonast.</p>
+      <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">ProtoGenerator</span><span class="sdoc">Generator translating `#proto.message` / `#proto.field` and `#proto.enum` / `#proto.value` at…</span></summary>
+        <div class="sym-body">
+          <p>Generator translating `#proto.message` / `#proto.field` and `#proto.enum` / `#proto.value` attributes into typed `@wire` codecs.</p><pre class="sig">pub(all) struct ProtoGenerator</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ProtoGenerator::new</span><span class="sdoc">Construct a `ProtoGenerator`.</span></summary>
+        <div class="sym-body">
+          <p>Construct a `ProtoGenerator`.</p><pre class="sig">pub fn ProtoGenerator::new() -&gt; Self</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind impl">impl</span><span class="sname">ProtoGenerator</span></summary>
+        <div class="sym-body">
+          <pre class="sig">pub impl @gen.Generator for ProtoGenerator</pre>
         </div>
       </details>
     </section>

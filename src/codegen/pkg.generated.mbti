@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonproto/codegen"
+
+import {
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct ProtoGenerator {
+}
+pub fn ProtoGenerator::new() -> Self
+pub impl @gen.Generator for ProtoGenerator
+
+// Type aliases
+
+// Traits

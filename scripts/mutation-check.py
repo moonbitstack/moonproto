@@ -37,8 +37,16 @@ MUTATIONS = [
         name="varint ten-octet limit",
         path="src/wire/wire.mbt",
         edits=[
-            ("if shift == 63 && byte > 1UL {", "if shift == 70 && byte > 1UL {"),
-            ("if shift > 63 {", "if shift > 70 {"),
+            (
+                "  if used == 10 && b[at + 9].to_uint64() > 1UL {\n"
+                "    raise Overflow(at + 9)\n"
+                "  }",
+                "  if false {\n    raise Overflow(at + 9)\n  }",
+            ),
+            (
+                "@leb128.Exceeded(_) => raise Overflow(at + 10)",
+                "@leb128.Exceeded(_) => (0UL, 11)",
+            ),
         ],
         expect=[
             "protowire: the largest varint takes ten octets, an eleventh overflows",

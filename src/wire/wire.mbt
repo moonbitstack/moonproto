@@ -126,12 +126,7 @@ fn need(at : Int32, count : Int32, limit : Int32) -> Int32 raise Refused {
 /// Append a base-128 varint: seven bits per octet, high bit set on every octet
 /// but the last.
 pub fn append_varint(buf : Buffer, value : UInt64) -> Unit {
-  let mut rest = value
-  while rest >= 0x80UL {
-    buf.write_byte(((rest & 0x7FUL) | 0x80UL).to_byte())
-    rest = rest >> 7
-  }
-  buf.write_byte(rest.to_byte())
+  @leb128.write(buf, value)
 }
 
 ///|
@@ -143,17 +138,13 @@ pub fn append_tag(buf : Buffer, number : FieldNumber, wire : WireType) -> Unit {
 ///|
 /// Append a little-endian 32-bit value.
 pub fn append_fixed32(buf : Buffer, value : UInt32) -> Unit {
-  buf.write_byte((value & 0xFFU).to_byte())
-  buf.write_byte(((value >> 8) & 0xFFU).to_byte())
-  buf.write_byte(((value >> 16) & 0xFFU).to_byte())
-  buf.write_byte(((value >> 24) & 0xFFU).to_byte())
+  @fixed.write_u32(buf, value, order=@fixed.Little)
 }
 
 ///|
 /// Append a little-endian 64-bit value.
 pub fn append_fixed64(buf : Buffer, value : UInt64) -> Unit {
-  append_fixed32(buf, value.to_uint())
-  append_fixed32(buf, (value >> 32).to_uint())
+  @fixed.write_u64(buf, value, order=@fixed.Little)
 }
 
 ///|
@@ -191,25 +182,17 @@ pub fn consume_varint(
   limit~ : Int32 = 0x7FFF_FFFF,
 ) -> (UInt64, Int32) raise Refused {
   let n = min_int(b.length(), limit)
-  let mut value = 0UL
-  let mut shift = 0
-  let mut i = at
-  while i < n {
-    let byte = b[i].to_uint64()
-    if shift == 63 && byte > 1UL {
-      raise Overflow(i)
-    }
-    value = value | ((byte & 0x7FUL) << shift)
-    i = i + 1
-    if byte < 0x80UL {
-      return (value, i)
-    }
-    shift = shift + 7
-    if shift > 63 {
-      raise Overflow(i)
-    }
+  if at < 0 || at >= n {
+    raise Incomplete(at)
   }
-  raise Incomplete(i)
+  let (value, used) = @leb128.decode(b[:n], at~) catch {
+    @leb128.Truncated(_) => raise Incomplete(n)
+    @leb128.Exceeded(_) => raise Overflow(at + 10)
+  }
+  if used == 10 && b[at + 9].to_uint64() > 1UL {
+    raise Overflow(at + 9)
+  }
+  (value, at + used)
 }
 
 ///|
@@ -245,10 +228,7 @@ pub fn consume_fixed32(
   limit~ : Int32 = 0x7FFF_FFFF,
 ) -> (UInt32, Int32) raise Refused {
   let next = need(at, 4, min_int(b.length(), limit))
-  let value = b[at].to_uint() |
-    (b[at + 1].to_uint() << 8) |
-    (b[at + 2].to_uint() << 16) |
-    (b[at + 3].to_uint() << 24)
+  let value = @fixed.read_u32(b, at~, order=@fixed.Little).unwrap()
   (value, next)
 }
 
@@ -259,9 +239,9 @@ pub fn consume_fixed64(
   at~ : Int32 = 0,
   limit~ : Int32 = 0x7FFF_FFFF,
 ) -> (UInt64, Int32) raise Refused {
-  let (low, next) = consume_fixed32(b, at~, limit~)
-  let (high, next2) = consume_fixed32(b, at=next, limit~)
-  ((high.to_uint64() << 32) | low.to_uint64(), next2)
+  let next = need(at, 8, min_int(b.length(), limit))
+  let value = @fixed.read_u64(b, at~, order=@fixed.Little).unwrap()
+  (value, next)
 }
 
 ///|
@@ -369,13 +349,7 @@ pub fn skip_field(
 ///|
 /// The number of octets a varint occupies.
 pub fn size_varint(value : UInt64) -> Int32 {
-  let mut count = 1
-  let mut rest = value
-  while rest >= 0x80UL {
-    rest = rest >> 7
-    count = count + 1
-  }
-  count
+  @leb128.size(value)
 }
 
 ///|
@@ -400,13 +374,13 @@ pub fn size_group(number : FieldNumber, body : Int32) -> Int32 {
 /// Map a signed integer to an unsigned one that stays short for small
 /// magnitudes: `(n << 1) ^ (n >> 63)`.
 pub fn encode_zigzag(value : Int64) -> UInt64 {
-  ((value << 1) ^ (value >> 63)).reinterpret_as_uint64()
+  @leb128.zigzag(value)
 }
 
 ///|
 /// The inverse of `encode_zigzag`.
 pub fn decode_zigzag(value : UInt64) -> Int64 {
-  (value >> 1).reinterpret_as_int64() ^ -(value & 1UL).reinterpret_as_int64()
+  @leb128.unzigzag(value)
 }
 
 ///|
