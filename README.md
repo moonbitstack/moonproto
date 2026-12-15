@@ -210,6 +210,45 @@ protoc -I . --plugin=protoc-gen-mbt=path/to/protoc-gen-mbt \
   --mbt_out=src hello.proto
 ```
 
+For schema-less MoonBit structs and enums, `moonproto/codegen` provides
+`ProtoGenerator`, which translates `#proto.message`, `#proto.field`,
+`#proto.enum`, and `#proto.value` attributes into `@wire` codecs at codegen
+time (import `"moonbitstack/moonast/gen"` alongside `"moonbitstack/moonproto/codegen"`):
+
+```mbt
+let _ = @codegen.ProtoGenerator::new()
+```
+
+<!-- nocheck -->
+```mbt
+let model_src =
+  #|#proto.enum
+  #|pub enum Role {
+  #|  #proto.value(tag="0")
+  #|  Guest
+  #|  #proto.value(tag="1")
+  #|  Admin
+  #|}
+  #|#proto.message
+  #|pub struct User {
+  #|  #proto.field(tag="1")
+  #|  id : Int64
+  #|  #proto.field(tag="2", wire="sint32")
+  #|  score : Int32
+  #|}
+let generated = @gen.render(
+  @codegen.ProtoGenerator::new(),
+  [("user.mbt", model_src)],
+) catch {
+  _ => abort("codegen failed")
+}
+assert_true(generated.contains("pub fn User::encode_proto("))
+assert_true(generated.contains("pub fn Role::to_proto_int("))
+```
+
+See [`src/examples/04-codegen`](src/examples/04-codegen/main.mbt) for a runnable
+example.
+
 ## Editions and options
 
 `edition = "2023"` and `edition = "2024"` are parsed, and `option features.*`

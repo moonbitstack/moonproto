@@ -96,6 +96,42 @@ from the innermost declaration outward, so a file-level
 from `T?` to `T`. A proto3 field needs the `optional` keyword to get `T?`; a
 field written without a label holds a plain `T`.
 
+## Attribute-driven codegen (`#proto.message`, `#proto.enum`)
+
+When you want typed `@wire` codecs directly from MoonBit struct/enum
+definitions without a `.proto` file, import `"moonbitstack/moonproto/codegen"`
+and `"moonbitstack/moonast/gen"` and run `ProtoGenerator`:
+
+```mbt
+let _ = @codegen.ProtoGenerator::new()
+```
+
+<!-- nocheck -->
+```mbt
+let model_src =
+  #|#proto.enum
+  #|pub enum Role {
+  #|  #proto.value(tag="0")
+  #|  Guest
+  #|  #proto.value(tag="1")
+  #|  Admin
+  #|}
+  #|#proto.message
+  #|pub struct User {
+  #|  #proto.field(tag="1")
+  #|  id : Int64
+  #|  #proto.field(tag="2", wire="sint32")
+  #|  score : Int32
+  #|}
+let generated = @gen.render(
+  @codegen.ProtoGenerator::new(),
+  [("user.mbt", model_src)],
+) catch {
+  _ => abort("codegen failed")
+}
+assert_true(generated.contains("pub fn User::encode_proto("))
+```
+
 ## Rules that catch people out
 
 - 64-bit integers are strings in JSON, both on input and output. An unquoted

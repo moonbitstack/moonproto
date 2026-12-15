@@ -1,0 +1,7 @@
+// Compile-time `#proto.message` and `#proto.enum` codegen via `moonproto/codegen`.
+import {
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonproto/codegen",
+}
+
+pkgtype(kind: "executable")
