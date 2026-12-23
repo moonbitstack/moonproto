@@ -1,6 +1,6 @@
 name = "moonbitstack/moonproto"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -42,7 +42,9 @@ keywords = [
   "parser",
   "encoder",
   "decoder",
-  "moonbit",
+  "prost",
+  "protobuf-go",
+  "buf",
 ]
 
 description = "Protocol Buffers for MoonBit."
