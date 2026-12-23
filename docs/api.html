@@ -45,14 +45,14 @@
     <div class="rail-group">
       <b>Packages</b>
       <a href="#pkg-wire"><span class="n">38</span> wire</a>
-      <a href="#pkg-reflect"><span class="n">168</span> reflect</a>
+      <a href="#pkg-reflect"><span class="n">170</span> reflect</a>
       <a href="#pkg-proto"><span class="n">22</span> proto</a>
       <a href="#pkg-json"><span class="n">12</span> json</a>
       <a href="#pkg-text"><span class="n">10</span> text</a>
       <a href="#pkg-delim"><span class="n">21</span> delim</a>
       <a href="#pkg-dynamic"><span class="n">45</span> dynamic</a>
-      <a href="#pkg-desc"><span class="n">19</span> desc</a>
-      <a href="#pkg-parser"><span class="n">5</span> parser</a>
+      <a href="#pkg-desc"><span class="n">25</span> desc</a>
+      <a href="#pkg-parser"><span class="n">6</span> parser</a>
       <a href="#pkg-gen"><span class="n">21</span> gen</a>
       <a href="#pkg-known"><span class="n">5</span> known</a>
       <a href="#pkg-conformance"><span class="n">6</span> conformance</a>
@@ -553,6 +553,18 @@
         <summary><span class="kind fn">fn</span><span class="sname">FileDescriptor::options_of</span><span class="sdoc">The options written on `name` in this file, as (name, value) pairs.</span></summary>
         <div class="sym-body">
           <p>The options written on `name` in this file, as (name, value) pairs.</p><pre class="sig">pub fn FileDescriptor::options_of(Self, String) -&gt; Array[(String, String)]</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">FileDescriptor::service_names</span><span class="sdoc">Service names declared in this file, qualified with `package_name` when set.</span></summary>
+        <div class="sym-body">
+          <p>Service names declared in this file, qualified with `package_name` when set.</p><pre class="sig">pub fn FileDescriptor::service_names(Self) -&gt; Array[String]</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">FileDescriptor::symbols</span><span class="sdoc">Every symbol declared in this file (messages, nested messages, enums, extensions, services, a…</span></summary>
+        <div class="sym-body">
+          <p>Every symbol declared in this file (messages, nested messages, enums, extensions, services, and `Service.Method`), qualified without a leading dot as gRPC Server Reflection indexes them.</p><pre class="sig">pub fn FileDescriptor::symbols(Self) -&gt; Array[String]</pre>
         </div>
       </details>
       <details class="sym">
@@ -2092,6 +2104,42 @@
         </div>
       </details>
       <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">decode_file_proto</span><span class="sdoc">Decode a `FileDescriptorProto` from protobuf wire bytes.</span></summary>
+        <div class="sym-body">
+          <p>Decode a `FileDescriptorProto` from protobuf wire bytes.</p><pre class="sig">pub fn decode_file_proto(BytesView) -&gt; FileDescriptorProto raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">decode_file_set</span><span class="sdoc">Decode a `FileDescriptorSet` into runtime `FileDescriptor`s.</span></summary>
+        <div class="sym-body">
+          <p>Decode a `FileDescriptorSet` into runtime `FileDescriptor`s.</p><pre class="sig">pub fn decode_file_set(BytesView) -&gt; Array[@reflect.FileDescriptor] raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">encode_file</span><span class="sdoc">Encode a runtime `FileDescriptor` as a serialized `FileDescriptorProto`.</span></summary>
+        <div class="sym-body">
+          <p>Encode a runtime `FileDescriptor` as a serialized `FileDescriptorProto`.</p><pre class="sig">pub fn encode_file(@reflect.FileDescriptor) -&gt; Bytes</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">encode_file_proto</span><span class="sdoc">Encode a `FileDescriptorProto` to protobuf wire bytes.</span></summary>
+        <div class="sym-body">
+          <p>Encode a `FileDescriptorProto` to protobuf wire bytes.</p><pre class="sig">pub fn encode_file_proto(FileDescriptorProto) -&gt; Bytes</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">encode_file_set</span><span class="sdoc">Encode multiple runtime `FileDescriptor`s as a `FileDescriptorSet`.</span></summary>
+        <div class="sym-body">
+          <p>Encode multiple runtime `FileDescriptor`s as a `FileDescriptorSet`.</p><pre class="sig">pub fn encode_file_set(Array[@reflect.FileDescriptor]) -&gt; Bytes</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">file_source</span><span class="sdoc">Format a runtime `@reflect.FileDescriptor` as canonical `.proto` source</span></summary>
+        <div class="sym-body">
+          <p>Format a runtime `@reflect.FileDescriptor` as canonical `.proto` source. Qualified type names are written with leading dots, maps as `map&lt;K, V&gt;`, and proto3 `optional` fields without their synthetic oneofs.</p><pre class="sig">pub fn file_source(@reflect.FileDescriptor) -&gt; String</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind fn">fn</span><span class="sname">to_file_descriptor_proto</span><span class="sdoc">The proto form of a runtime file descriptor, for a caller that has to hand a file to somethin…</span></summary>
         <div class="sym-body">
           <p>The proto form of a runtime file descriptor, for a caller that has to hand a file to something that speaks the descriptor shape.</p><pre class="sig">pub fn to_file_descriptor_proto(@reflect.FileDescriptor) -&gt; FileDescriptorProto</pre>
@@ -2136,6 +2184,12 @@
         <summary><span class="kind fn">fn</span><span class="sname">Refused::to_string</span></summary>
         <div class="sym-body">
           <pre class="sig">pub fn Refused::to_string(Self) -&gt; String</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">compile_files</span><span class="sdoc">Compile one or more `(filename, source)` `.proto` files into runtime `@reflect.FileDescriptor`s</span></summary>
+        <div class="sym-body">
+          <p>Compile one or more `(filename, source)` `.proto` files into runtime `@reflect.FileDescriptor`s. Declaration order across files does not matter.</p><pre class="sig">pub fn compile_files(Array[(String, String)]) -&gt; Array[@reflect.FileDescriptor] raise Refused</pre>
         </div>
       </details>
       <details class="sym">
@@ -2363,9 +2417,9 @@
       <p class="pkg-path">moonbitstack/moonproto/codegen</p>
       <p style="color: var(--ink-2); max-width: 62ch; margin: 0 0 24px">Compile-time #proto.message and #proto.enum derivation via moonast.</p>
       <details class="sym">
-        <summary><span class="kind struct">struct</span><span class="sname">ProtoGenerator</span><span class="sdoc">Generator translating `#proto.message` / `#proto.field` and `#proto.enum` / `#proto.value` at…</span></summary>
+        <summary><span class="kind struct">struct</span><span class="sname">ProtoGenerator</span><span class="sdoc">Generator translating `#proto.message`, `#proto.field`, `#proto.skip`, `#proto.enum`, and `#p…</span></summary>
         <div class="sym-body">
-          <p>Generator translating `#proto.message` / `#proto.field` and `#proto.enum` / `#proto.value` attributes into typed `@wire` codecs.</p><pre class="sig">pub(all) struct ProtoGenerator</pre>
+          <p>Generator translating `#proto.message`, `#proto.field`, `#proto.skip`, `#proto.enum`, and `#proto.value` attributes into `@reflect.Message`, `@reflect.Fresh`, and `@reflect.FileDescriptor` implementations.</p><pre class="sig">pub(all) struct ProtoGenerator</pre>
         </div>
       </details>
       <details class="sym">

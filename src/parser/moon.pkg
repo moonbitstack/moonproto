@@ -6,6 +6,7 @@
 import {
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/reflect",
 }
 
 import {

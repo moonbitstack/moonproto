@@ -1,0 +1,11 @@
+// CLI entry point for `#proto.message`, `#proto.enum`, `#proto.field`,
+// `#proto.skip`, and `#proto.value` code generation.
+supported_targets = "+native+wasm"
+
+pkgtype(kind: "executable")
+
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/moonast/cli",
+  "moonbitstack/moonproto/codegen",
+}

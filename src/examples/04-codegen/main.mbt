@@ -3,20 +3,20 @@ fn main {
   let src =
     #|#proto.enum
     #|pub enum Role {
-    #|  #proto.value(tag="0")
+    #|  #proto.value(number="0")
     #|  Guest
-    #|  #proto.value(tag="2")
+    #|  #proto.value(number="2")
     #|  Admin
     #|}
     #|
-    #|#proto.message
+    #|#proto.message(pkg="demo")
     #|pub struct User {
-    #|  #proto.field(tag="1")
-    #|  id : Int64
-    #|  #proto.field(tag="2")
-    #|  name : String
-    #|  #proto.field(tag="3", wire="sint32")
-    #|  score : Int32
+    #|  #proto.field(number="1")
+    #|  mut id : Int64
+    #|  #proto.field(number="2")
+    #|  mut name : String
+    #|  #proto.field(number="3", wire="sint32")
+    #|  mut score : Int32
     #|}
   try {
     let code = @gen.render(@codegen.ProtoGenerator::new(), [("user.mbt", src)])

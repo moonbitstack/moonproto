@@ -1,8 +1,12 @@
-// Code generator translating `#proto.message`, `#proto.field`, `#proto.enum`, and
-// `#proto.value` attributes into typed `@wire` codecs using `moonast`.
-// https://github.com/moonbitstack/moonast
+// Code generator translating `#proto.message`, `#proto.field`, `#proto.skip`,
+// `#proto.enum`, and `#proto.value` attributes into `@reflect.Message` +
+// `@reflect.Fresh` implementations and a `@reflect.FileDescriptor` using
+// `moonast`. https://github.com/moonbitstack/moonast
 
 import {
+  "moonbitlang/core/list",
+  "moonbitlang/core/string",
+  "moonbitlang/parser/attribute",
   "moonbitstack/moonast/attr",
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",

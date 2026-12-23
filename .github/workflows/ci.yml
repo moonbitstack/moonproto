@@ -99,6 +99,10 @@ jobs:
       - name: failure lists are honest
         run: bash scripts/check-failure-lists.sh
 
+      - name: generated annotations are fresh
+        run: |
+          moon run src/cmd/proto --target native -- -C . src/examples/05-annotations/user.mbt -o src/examples/05-annotations/user.g.mbt --check
+
       - name: generated code (proto2, proto3, editions 2023 and 2024)
         run: bash scripts/check-codegen.sh
 

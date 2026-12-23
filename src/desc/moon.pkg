@@ -4,7 +4,9 @@
 // https://protobuf.dev/reference/protobuf/google.protobuf/#descriptor
 
 import {
+  "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/float",
   "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/wire",
 }

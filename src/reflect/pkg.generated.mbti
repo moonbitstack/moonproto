@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonproto/reflect"
 
 // Values
@@ -130,6 +130,8 @@ pub(all) struct FileDescriptor {
 pub fn FileDescriptor::name(Self) -> String
 pub fn FileDescriptor::option_of(Self, String, String) -> String?
 pub fn FileDescriptor::options_of(Self, String) -> Array[(String, String)]
+pub fn FileDescriptor::service_names(Self) -> Array[String]
+pub fn FileDescriptor::symbols(Self) -> Array[String]
 
 pub struct Files {
   files : Array[FileDescriptor]

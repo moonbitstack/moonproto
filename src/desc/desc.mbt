@@ -342,39 +342,18 @@ fn build_message(
   let full_name = @reflect.qualify(package_name, proto.name)
   let nested : Array[@reflect.MessageDescriptor] = []
   for item in proto.nested_type {
-    nested.push(
-      build_message(
-        item,
-        package_name + "." + proto.name,
-        file_path,
-        syntax,
-        symbols,
-      ),
-    )
+    nested.push(build_message(item, full_name, file_path, syntax, symbols))
   }
   let nested_extensions : Array[@reflect.FieldDescriptor] = []
   for item in proto.extension {
     nested_extensions.push(
-      build_field(
-        item,
-        full_name,
-        package_name + "." + proto.name,
-        file_path,
-        syntax,
-        symbols,
-        None,
-      ),
+      build_field(item, full_name, full_name, file_path, syntax, symbols, None),
     )
   }
   let enums : Array[@reflect.EnumDescriptor] = []
   for item in proto.enum_type {
     enums.push(
-      build_enum(
-        item,
-        package_name + "." + proto.name,
-        file_path,
-        syntax == @reflect.Proto2,
-      ),
+      build_enum(item, full_name, file_path, syntax == @reflect.Proto2),
     )
   }
   let oneofs : Array[@reflect.OneofDescriptor] = []
@@ -386,7 +365,7 @@ fn build_message(
     let built = build_field(
       field,
       full_name,
-      package_name + "." + proto.name,
+      full_name,
       file_path,
       syntax,
       symbols,
@@ -912,8 +891,8 @@ pub fn to_file_descriptor_proto(
     for m in service.methods {
       methods.push({
         name: m.name,
-        input_type: "." + m.input_type,
-        output_type: "." + m.output_type,
+        input_type: dotted(m.input_type),
+        output_type: dotted(m.output_type),
         client_streaming: m.streaming_client,
         server_streaming: m.streaming_server,
       })
@@ -941,10 +920,26 @@ pub fn to_file_descriptor_proto(
 }
 
 ///|
+fn dotted(name : String) -> String {
+  if name.length() == 0 || name[0] == '.' {
+    name
+  } else {
+    "." + name
+  }
+}
+
+///|
 fn to_message_proto(message : @reflect.MessageDescriptor) -> DescriptorProto {
   let fields : Array[FieldDescriptorProto] = []
   for field in message.fields {
-    fields.push(to_field_proto(field))
+    let is_proto3_opt = match field.oneof_index {
+      Some(idx) =>
+        idx >= 0 &&
+        idx < message.oneofs.length() &&
+        message.oneofs[idx].synthetic
+      None => false
+    }
+    fields.push(to_field_proto(field, is_proto3_opt, message.syntax))
   }
   let nested : Array[DescriptorProto] = []
   for item in message.nested_messages {
@@ -975,7 +970,15 @@ fn to_message_proto(message : @reflect.MessageDescriptor) -> DescriptorProto {
 }
 
 ///|
-fn to_field_proto(field : @reflect.FieldDescriptor) -> FieldDescriptorProto {
+fn to_field_proto(
+  field : @reflect.FieldDescriptor,
+  proto3_optional : Bool,
+  syntax : @reflect.Syntax,
+) -> FieldDescriptorProto {
+  let packed_off = syntax != @reflect.Proto2 &&
+    field.cardinality == @reflect.Repeated &&
+    field.kind.is_numeric() &&
+    !field.packed
   {
     name: field.name,
     number: field.number,
@@ -984,12 +987,12 @@ fn to_field_proto(field : @reflect.FieldDescriptor) -> FieldDescriptorProto {
     type_name: match field.kind {
       @reflect.Message | @reflect.Group =>
         match field.message_type {
-          Some(name) => Some("." + name)
+          Some(name) => Some(dotted(name))
           None => None
         }
       @reflect.Enum =>
         match field.enum_type {
-          Some(name) => Some("." + name)
+          Some(name) => Some(dotted(name))
           None => None
         }
       _ => None
@@ -997,8 +1000,8 @@ fn to_field_proto(field : @reflect.FieldDescriptor) -> FieldDescriptorProto {
     json_name: Some(field.json_name),
     default_value: None,
     oneof_index: field.oneof_index,
-    proto3_optional: false,
-    packed_off: !field.packed,
+    proto3_optional,
+    packed_off,
     extendee: None,
     features: features_auto,
     options: [],

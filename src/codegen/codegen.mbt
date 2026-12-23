@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Generator translating `#proto.message` / `#proto.field` and
-/// `#proto.enum` / `#proto.value` attributes into typed `@wire` codecs.
+/// Generator translating `#proto.message`, `#proto.field`, `#proto.skip`,
+/// `#proto.enum`, and `#proto.value` attributes into `@reflect.Message`,
+/// `@reflect.Fresh`, and `@reflect.FileDescriptor` implementations.
 pub(all) struct ProtoGenerator {}
 
 ///|
@@ -18,401 +19,504 @@ pub impl @gen.Generator for ProtoGenerator with fn name(_) {
 }
 
 ///|
-fn parse_tag_int(s : String) -> Int32 raise {
-  let trimmed = s.trim()
-  if trimmed.is_empty() {
-    fail("Refused: empty protobuf tag")
-  }
-  let mut sign = 1
-  let mut idx = 0
-  if trimmed[0].to_int().unsafe_to_char() == '-' {
-    sign = -1
-    idx = 1
-  }
-  let mut acc = 0
-  while idx < trimmed.length() {
-    let c = trimmed[idx].to_int().unsafe_to_char()
-    if c < '0' || c > '9' {
-      fail("Refused: non-integer protobuf tag '" + s + "'")
+fn at(attr : @attribute.Attribute, file : String) -> String {
+  "\{file}:\{attr.loc.start.lnum}:\{attr.loc.start.column()}"
+}
+
+///|
+fn proto_attrs(
+  attrs : @list.List[@attribute.Attribute],
+  file : String,
+) -> Array[@attribute.Attribute] raise {
+  for attr in attrs {
+    if @attr.name_of(attr) is None && attr.raw.has_prefix("#proto.") {
+      fail("\{at(attr, file)}: `\{attr.raw}` does not parse as an annotation")
     }
-    acc = acc * 10 + (c.to_int() - '0'.to_int())
-    idx += 1
   }
-  acc * sign
+  @attr.under(attrs, "proto")
 }
 
 ///|
-fn validate_field_tag(tag : Int32) -> Unit raise {
-  if tag < 1 || tag > 0x1FFF_FFFF {
-    fail(
-      "Refused: protobuf field tag out of range [1, 536870911]: " +
-      tag.to_string(),
-    )
+fn single(
+  found : Array[@attribute.Attribute],
+  names : Array[String],
+  what : String,
+  file : String,
+) -> @attribute.Attribute? raise {
+  for attr in found {
+    guard @attr.name_of(attr) is Some(n) && names.contains(n) else {
+      let n = @attr.name_of(attr).unwrap_or("?")
+      fail("\{at(attr, file)}: `#\{n}` does not go on \{what}")
+    }
   }
-  if tag >= 19000 && tag <= 19999 {
-    fail(
-      "Refused: protobuf field tag in reserved range 19000..19999: " +
-      tag.to_string(),
-    )
-  }
-}
-
-///|
-fn wire_type_for(ty : String, wire_override : String?) -> String raise {
-  match wire_override {
-    Some(w) =>
-      match w {
-        "varint" | "sint32" | "sint64" | "fixed32" | "fixed64" | "bytes" => w
-        _ => fail("Refused: unknown protobuf wire override '" + w + "'")
-      }
-    None =>
-      match ty {
-        "Int" | "Int32" | "Int64" | "UInt" | "UInt32" | "UInt64" | "Bool" =>
-          "varint"
-        "Float" => "fixed32"
-        "Double" => "fixed64"
-        "String" | "Bytes" => "bytes"
-        _ => fail("Refused: unsupported #proto.message field type '" + ty + "'")
-      }
+  match found {
+    [] => None
+    [one] => Some(one)
+    [_, second, ..] =>
+      fail("\{at(second, file)}: one `#proto.*` per declaration")
   }
 }
 
 ///|
-fn default_val_for(ty : String) -> @quote.Code raise {
-  match ty {
-    "Int" | "Int32" => @quote.expr("0").render()
-    "Int64" => @quote.expr("0L").render()
-    "UInt" | "UInt32" => @quote.expr("0U").render()
-    "UInt64" => @quote.expr("0UL").render()
-    "Bool" => @quote.expr("false").render()
-    "Float" => @quote.expr("(0.0 : Float)").render()
-    "Double" => @quote.expr("0.0").render()
-    "String" => @quote.expr("\"\"").render()
-    "Bytes" => @quote.expr("b\"\"").render()
-    _ => fail("Refused: unsupported field type '" + ty + "'")
+fn parse_int(text : String, where_ : String) -> Int32 raise {
+  @string.parse_int(text.trim(chars=" ")) catch {
+    _ => fail("\{where_}: `\{text}` is not an integer")
   }
 }
 
 ///|
-fn render_encode_stmt(
-  fname : String,
-  ty : String,
-  tag : Int32,
-  wire : String,
-) -> @quote.Code raise {
-  let f = @quote.ident(fname)
-  let t = @quote.int(tag)
-  match wire {
-    "varint" =>
-      match ty {
-        "Bool" =>
-          @quote.expr(
-            "if self.$f { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, @wire.encode_bool(self.$f)) }",
-          )
-          .set("f", f)
-          .set("t", t)
-          .render()
-        "Int" | "Int32" =>
-          @quote.expr(
-            "if self.$f != 0 { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, self.$f.to_int64().reinterpret_as_uint64()) }",
-          )
-          .set("f", f)
-          .set("t", t)
-          .render()
-        "Int64" =>
-          @quote.expr(
-            "if self.$f != 0L { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, self.$f.reinterpret_as_uint64()) }",
-          )
-          .set("f", f)
-          .set("t", t)
-          .render()
-        "UInt" | "UInt32" =>
-          @quote.expr(
-            "if self.$f != 0U { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, self.$f.to_uint64()) }",
-          )
-          .set("f", f)
-          .set("t", t)
-          .render()
-        _ =>
-          @quote.expr(
-            "if self.$f != 0UL { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, self.$f) }",
-          )
-          .set("f", f)
-          .set("t", t)
-          .render()
-      }
-    "sint32" =>
-      @quote.expr(
-        "if self.$f != 0 { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, @wire.encode_zigzag(self.$f.to_int64())) }",
-      )
-      .set("f", f)
-      .set("t", t)
-      .render()
-    "sint64" =>
-      @quote.expr(
-        "if self.$f != 0L { @wire.append_tag(buf, $t, @wire.WireType::Varint); @wire.append_varint(buf, @wire.encode_zigzag(self.$f)) }",
-      )
-      .set("f", f)
-      .set("t", t)
-      .render()
-    "fixed32" =>
-      if ty == "Float" {
-        @quote.expr(
-          "if self.$f != (0.0 : Float) { @wire.append_tag(buf, $t, @wire.WireType::Fixed32); @wire.append_fixed32(buf, self.$f.reinterpret_as_uint()) }",
-        )
-        .set("f", f)
-        .set("t", t)
-        .render()
-      } else {
-        @quote.expr(
-          "if self.$f != 0U { @wire.append_tag(buf, $t, @wire.WireType::Fixed32); @wire.append_fixed32(buf, self.$f) }",
-        )
-        .set("f", f)
-        .set("t", t)
-        .render()
-      }
-    "fixed64" =>
-      if ty == "Double" {
-        @quote.expr(
-          "if self.$f != 0.0 { @wire.append_tag(buf, $t, @wire.WireType::Fixed64); @wire.append_fixed64(buf, self.$f.reinterpret_as_uint64()) }",
-        )
-        .set("f", f)
-        .set("t", t)
-        .render()
-      } else {
-        @quote.expr(
-          "if self.$f != 0UL { @wire.append_tag(buf, $t, @wire.WireType::Fixed64); @wire.append_fixed64(buf, self.$f) }",
-        )
-        .set("f", f)
-        .set("t", t)
-        .render()
-      }
-    _ =>
-      if ty == "String" {
-        @quote.expr(
-          "if !self.$f.is_empty() { @wire.append_tag(buf, $t, @wire.WireType::LengthDelimited); @wire.append_string(buf, self.$f) }",
-        )
-        .set("f", f)
-        .set("t", t)
-        .render()
-      } else {
-        @quote.expr(
-          "if self.$f.length() > 0 { @wire.append_tag(buf, $t, @wire.WireType::LengthDelimited); @wire.append_bytes(buf, self.$f[:]) }",
-        )
-        .set("f", f)
-        .set("t", t)
-        .render()
-      }
+fn validate_field_number(n : Int32, where_ : String) -> Unit raise {
+  if n < 1 || n > 0x1FFF_FFFF {
+    fail("\{where_}: field number \{n} out of range [1, 536870911]")
+  }
+  if n >= 19000 && n <= 19999 {
+    fail("\{where_}: field number \{n} in reserved range 19000..19999")
   }
 }
 
 ///|
-fn render_decode_branch(
-  fname : String,
-  ty : String,
-  tag : Int32,
-  wire : String,
-) -> @quote.Code raise {
-  let f = @quote.ident(fname)
-  let t = @quote.int(tag)
-  let tmpl = match wire {
-    "varint" =>
-      match ty {
-        "Bool" =>
-          "$t => { if wtype != @wire.WireType::Varint { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = @wire.decode_bool(v); pos = next }"
-        "Int" | "Int32" =>
-          "$t => { if wtype != @wire.WireType::Varint { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = v.to_int(); pos = next }"
-        "Int64" =>
-          "$t => { if wtype != @wire.WireType::Varint { raise @wire.WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = v.reinterpret_as_int64(); pos = next }"
-        "UInt" | "UInt32" =>
-          "$t => { if wtype != @wire.WireType::Varint { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = v.to_uint(); pos = next }"
-        _ =>
-          "$t => { if wtype != @wire.WireType::Varint { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = v; pos = next }"
-      }
-    "sint32" =>
-      "$t => { if wtype != @wire.WireType::Varint { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = @wire.decode_zigzag(v).to_int(); pos = next }"
-    "sint64" =>
-      "$t => { if wtype != @wire.WireType::Varint { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_varint(bytes, at=pos); $f = @wire.decode_zigzag(v); pos = next }"
-    "fixed32" =>
-      if ty == "Float" {
-        "$t => { if wtype != @wire.WireType::Fixed32 { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_fixed32(bytes, at=pos); $f = Float::reinterpret_from_uint(v); pos = next }"
-      } else {
-        "$t => { if wtype != @wire.WireType::Fixed32 { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_fixed32(bytes, at=pos); $f = v; pos = next }"
-      }
-    "fixed64" =>
-      if ty == "Double" {
-        "$t => { if wtype != @wire.WireType::Fixed64 { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_fixed64(bytes, at=pos); $f = v.reinterpret_as_double(); pos = next }"
-      } else {
-        "$t => { if wtype != @wire.WireType::Fixed64 { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_fixed64(bytes, at=pos); $f = v; pos = next }"
-      }
-    _ =>
-      if ty == "String" {
-        "$t => { if wtype != @wire.WireType::LengthDelimited { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_string(bytes, at=pos); $f = v; pos = next }"
-      } else {
-        "$t => { if wtype != @wire.WireType::LengthDelimited { raise @wire.Refused::WireType(pos, wtype.code()) }; let (v, next) = @wire.consume_bytes(bytes, at=pos); $f = v.to_bytes(); pos = next }"
-      }
+fn check_pkg(
+  current : String?,
+  next : String,
+  where_ : String,
+) -> String? raise {
+  match current {
+    Some(p) if p != next =>
+      fail("\{where_}: package `\{next}` differs from `\{p}` in the same file")
+    _ => Some(next)
   }
-  @quote.cases(tmpl).set("t", t).set("f", f).render()
 }
 
 ///|
 pub impl @gen.Generator for ProtoGenerator with fn generate(self, decls) {
   let _ = self
-  let msg_schema = @attr.Spec::new("proto.message")
-  let field_schema = @attr.Spec::new("proto.field")
+  let msg_spec = @attr.Spec::new("proto.message")
+    .optional("name", @attr.Str)
+    .optional("pkg", @attr.Str)
+  let enum_spec = @attr.Spec::new("proto.enum")
+    .optional("name", @attr.Str)
+    .optional("pkg", @attr.Str)
+  let field_spec = @attr.Spec::new("proto.field")
+    .optional("number", @attr.Str)
     .optional("tag", @attr.Str)
+    .optional("name", @attr.Str)
     .optional("wire", @attr.Str)
-  let enum_schema = @attr.Spec::new("proto.enum")
-  let val_schema = @attr.Spec::new("proto.value").optional("tag", @attr.Str)
-  let out : Array[@quote.Code] = []
+  let skip_spec = @attr.Spec::new("proto.skip")
+  let value_spec = @attr.Spec::new("proto.value")
+    .optional("number", @attr.Str)
+    .optional("tag", @attr.Str)
+    .optional("name", @attr.Str)
+  let rpc_svc_spec = @attr.Spec::new("rpc.service").optional("name", @attr.Str)
+
+  let msg_names : Map[String, String] = Map([])
+  let enum_names : Map[String, String] = Map([])
+  let places : Map[String, String] = Map([])
+  let mut pkg : String? = None
+  let mut rpc_pkg : String? = None
+  let mut source_file = "proto.mbt"
+
+  let claim = (proto : String, where_ : String) => {
+    if places.get(proto) is Some(first) {
+      fail("\{where_}: `\{proto}` is already declared at \{first}")
+    }
+    places[proto] = where_
+  }
+
+  // Pass 1: collect message/enum names and package name.
+  for decl in decls {
+    match decl {
+      @gen.Decl::Struct(name~, attrs~, file~, ..) => {
+        if single(proto_attrs(attrs, file), ["proto.message"], "a struct", file)
+          is Some(attr) {
+          source_file = file
+          let args = msg_spec.bind(attr, file~)
+          let proto = args.str("name").unwrap_or(name)
+          claim(proto, at(attr, file))
+          msg_names[name] = proto
+          if args.str("pkg") is Some(p) {
+            pkg = check_pkg(pkg, p, at(attr, file))
+          }
+        }
+        // Fallback: reuse package prefix of a co-located `#rpc.service(name="pkg.Svc")`.
+        for rattr in @attr.under(attrs, "rpc") {
+          if @attr.name_of(rattr) is Some("rpc.service") {
+            let rargs = rpc_svc_spec.bind(rattr, file~)
+            if rargs.str("name") is Some(full) && parent_of(full) is Some(rp) {
+              rpc_pkg = check_pkg(rpc_pkg, rp, at(rattr, file))
+            }
+          }
+        }
+      }
+      @gen.Decl::Enum(name~, attrs~, file~, ..) =>
+        if single(proto_attrs(attrs, file), ["proto.enum"], "an enum", file)
+          is Some(attr) {
+          source_file = file
+          let args = enum_spec.bind(attr, file~)
+          let proto = args.str("name").unwrap_or(name)
+          claim(proto, at(attr, file))
+          enum_names[name] = proto
+          if args.str("pkg") is Some(p) {
+            pkg = check_pkg(pkg, p, at(attr, file))
+          }
+        }
+      _ => ()
+    }
+  }
+
+  if msg_names.is_empty() && enum_names.is_empty() {
+    return @quote.join([])
+  }
+
+  let effective_pkg = match pkg {
+    Some(p) => p
+    None => rpc_pkg.unwrap_or("")
+  }
+
+  for proto, where_ in places {
+    if parent_of(proto) is Some(parent) {
+      let mut found = false
+      for _, mp in msg_names {
+        if mp == parent {
+          found = true
+          break
+        }
+      }
+      if !found {
+        fail(
+          "\{where_}: `\{proto}` nests in `\{parent}`, which is no `#proto.message` here",
+        )
+      }
+    }
+  }
+
+  // Pass 2: build message and enum specs with full validation.
+  let all_msgs : Array[MsgSpec] = []
+  let all_enums : Array[EnumSpec] = []
 
   for decl in decls {
     match decl {
-      @gen.Decl::Struct(name~, fields~, attrs~, file~, ..) => {
-        let msg_attr = match @attr.find(attrs, "proto.message") {
-          Some(a) => a
-          None => continue
+      @gen.Decl::Struct(name~, fields~, attrs~, public~, file~, ..) => {
+        if !msg_names.contains(name) {
+          for f in fields {
+            if proto_attrs(f.attrs, file) is [first, ..] {
+              fail(
+                "\{at(first, file)}: `\{name}` has no `#proto.message`, so its fields take no `#proto.*`",
+              )
+            }
+          }
+          continue
         }
-        let _ = msg_schema.bind(msg_attr, file~)
-        let seen_tags : Map[Int32, Bool] = Map([])
-        let mut next_tag = 1
-        let enc_stmts : Array[@quote.Code] = []
-        let init_stmts : Array[@quote.Code] = []
-        let dec_cases : Array[@quote.Code] = []
-        let ret_fields : Array[@quote.Code] = []
-
+        let msg_attr = proto_attrs(attrs, file)[0]
+        let where_ = at(msg_attr, file)
+        let proto_name = msg_names[name]
+        let fspecs : Array[FieldSpec] = []
+        let oneofs : Array[String] = []
+        let seen : Map[Int32, String] = Map([])
+        let mut next = 1
         for f in fields {
-          let ty = f.ty.trim().to_owned()
-          let mut wire_override : String? = None
-          let tag = match @attr.find(f.attrs, "proto.field") {
-            Some(fa) => {
-              let fargs = field_schema.bind(fa, file~)
-              wire_override = fargs.str("wire")
-              match fargs.str("tag") {
-                Some(ts) => parse_tag_int(ts)
-                None => next_tag
+          let fattr = single(
+            proto_attrs(f.attrs, file),
+            ["proto.field", "proto.skip"],
+            "a field",
+            file,
+          )
+          let fwhere = match fattr {
+            Some(a) => at(a, file)
+            None => where_
+          }
+          if fattr is Some(a) && @attr.name_of(a) is Some("proto.skip") {
+            ignore(skip_spec.bind(a, file~))
+            fspecs.push({
+              name: f.name,
+              proto_name: f.name,
+              number: 0,
+              base: Scalar(Bool),
+              card: Single,
+              skipped: true,
+              oneof_index: None,
+            })
+            continue
+          }
+          let fargs = match fattr {
+            Some(a) => Some(field_spec.bind(a, file~))
+            None => None
+          }
+          let wire_override = match fargs {
+            Some(a) => a.str("wire")
+            None => None
+          }
+          let num_text = match fargs {
+            Some(a) =>
+              match (a.str("number"), a.str("tag")) {
+                (Some(n), Some(t)) if n != t =>
+                  fail(
+                    "\{fwhere}: field `\{f.name}` sets both number=\{n} and tag=\{t}",
+                  )
+                (Some(n), _) => Some(n)
+                (None, Some(t)) => Some(t)
+                (None, None) => None
               }
-            }
-            None => next_tag
+            None => None
           }
-          validate_field_tag(tag)
-          if seen_tags.contains(tag) {
-            fail("Refused: duplicate protobuf field tag " + tag.to_string())
+          let number = match num_text {
+            Some(t) => parse_int(t, fwhere)
+            None => next
           }
-          seen_tags[tag] = true
-          next_tag = tag + 1
-          let wire = wire_type_for(ty, wire_override)
-          let fname = f.name
-          let fid = @quote.ident(fname)
-          enc_stmts.push(render_encode_stmt(fname, ty, tag, wire))
-          let init_stmt = @quote.expr("let mut $f = $def")
-            .set("f", fid)
-            .set("def", default_val_for(ty))
-            .render()
-          init_stmts.push(init_stmt)
-          dec_cases.push(render_decode_branch(fname, ty, tag, wire))
-          ret_fields.push(@quote.fields("$f").set("f", fid).render())
+          validate_field_number(number, fwhere)
+          if seen.get(number) is Some(other) {
+            fail(
+              "\{fwhere}: field `\{f.name}` takes number \{number}, already `\{other}`'s",
+            )
+          }
+          seen[number] = f.name
+          next = number + 1
+          guard resolve_field_type(f.ty, wire_override, msg_names, enum_names)
+            is Some((base, card, _elem_ty)) else {
+            fail("\{fwhere}: field `\{f.name}`: `\{f.ty}` has no protobuf type")
+          }
+          if !(card is (Repeated | Keyed(_))) && !f.mutable {
+            fail(
+              "\{fwhere}: field `\{name}.\{f.name}` must be declared `mut` for `@reflect.Message` decoding",
+            )
+          }
+          let p_name = match fargs {
+            Some(a) => a.str("name").unwrap_or(f.name)
+            None => f.name
+          }
+          let oneof_index = if card is Optional {
+            let idx = oneofs.length()
+            oneofs.push("_" + p_name)
+            Some(idx)
+          } else {
+            None
+          }
+          fspecs.push({
+            name: f.name,
+            proto_name: p_name,
+            number,
+            base,
+            card,
+            skipped: false,
+            oneof_index,
+          })
         }
-
-        let unknown_case = @quote.cases(
-          "_ => { pos = @wire.skip_value(bytes, field_num, wtype, pos, bytes.length(), 0, @wire.limits) }",
-        ).render()
-        dec_cases.push(unknown_case)
-
-        let tmpl =
-          #|///|
-          #|/// Encode struct into protobuf wire bytes.
-          #|pub fn $T::encode_proto(self : $T) -> Bytes {
-          #|  let buf = Buffer()
-          #|  $encs*
-          #|  buf.to_bytes()
-          #|}
-          #|
-          #|///|
-          #|/// Decode struct from protobuf wire bytes.
-          #|pub fn $T::decode_proto(bytes : BytesView) -> $T raise @wire.Refused {
-          #|  $inits*
-          #|  let mut pos = 0
-          #|  let end = bytes.length()
-          #|  while pos < end {
-          #|    let (field_num, wtype, next_pos) = @wire.consume_tag(bytes, at=pos, limit=end)
-          #|    pos = next_pos
-          #|    match field_num {
-          #|      $cases* => ()
-          #|    }
-          #|  }
-          #|  $T::{ $rets* }
-          #|}
-        let code = @quote.items(tmpl)
-          .set("T", @quote.ident(name))
-          .splice("encs", enc_stmts)
-          .splice("inits", init_stmts)
-          .splice("cases", dec_cases)
-          .splice("rets", ret_fields)
-          .render()
-        out.push(code)
+        all_msgs.push({
+          struct_name: name,
+          proto_name,
+          public,
+          fields: fspecs,
+          oneofs,
+        })
       }
-      @gen.Decl::Enum(name~, cases~, attrs~, file~, ..) => {
-        let enum_attr = match @attr.find(attrs, "proto.enum") {
-          Some(a) => a
-          None => continue
-        }
-        let _ = enum_schema.bind(enum_attr, file~)
-        let seen_tags : Map[Int32, Bool] = Map([])
-        let mut next_tag = 0
-        let to_cases : Array[@quote.Code] = []
-        let from_cases : Array[@quote.Code] = []
-        for c in cases {
-          let tag = match @attr.find(c.attrs, "proto.value") {
-            Some(va) => {
-              let vargs = val_schema.bind(va, file~)
-              match vargs.str("tag") {
-                Some(ts) => parse_tag_int(ts)
-                None => next_tag
+      @gen.Decl::Enum(name~, public~, file~, raw~, ..) => {
+        if !enum_names.contains(name) {
+          if raw is TopTypeDef({ components: Variant(constrs), .. }) {
+            for c in constrs {
+              if proto_attrs(c.attrs, file) is [first, ..] {
+                fail(
+                  "\{at(first, file)}: `\{name}` has no `#proto.enum`, so its constructors take no `#proto.*`",
+                )
               }
             }
-            None => next_tag
           }
-          if seen_tags.contains(tag) {
-            fail("Refused: duplicate protobuf enum tag " + tag.to_string())
-          }
-          seen_tags[tag] = true
-          next_tag = tag + 1
-          let cid = @quote.ident(c.name)
-          let tid = @quote.int(tag)
-          to_cases.push(
-            @quote.cases("$C => $t").set("C", cid).set("t", tid).render(),
-          )
-          from_cases.push(
-            @quote.cases("$t => Some($C)").set("t", tid).set("C", cid).render(),
-          )
+          continue
         }
-        from_cases.push(@quote.cases("_ => None").render())
-        let tmpl =
-          #|///|
-          #|/// Convert enum variant to its protobuf integer number.
-          #|pub fn $T::to_proto_int(self : $T) -> Int32 {
-          #|  match self {
-          #|    $to_cases* => ()
-          #|  }
-          #|}
-          #|
-          #|///|
-          #|/// Convert a protobuf integer number to enum variant.
-          #|pub fn $T::from_proto_int(v : Int32) -> $T? {
-          #|  match v {
-          #|    $from_cases* => ()
-          #|  }
-          #|}
-        let code = @quote.items(tmpl)
-          .set("T", @quote.ident(name))
-          .splice("to_cases", to_cases)
-          .splice("from_cases", from_cases)
-          .render()
-        out.push(code)
+        guard raw is TopTypeDef({ components: Variant(constrs), .. }) else {
+          fail("\{file}: `#proto.enum` goes on an enum")
+        }
+        let proto_name = enum_names[name]
+        let values : Array[EnumValSpec] = []
+        let mut carrier : String? = None
+        let seen : Map[Int32, String] = Map([])
+        let mut next = 0
+        for c in constrs {
+          let ctor = c.name.name
+          let cattr = single(
+            proto_attrs(c.attrs, file),
+            ["proto.value"],
+            "a constructor",
+            file,
+          )
+          let cwhere = match cattr {
+            Some(a) => at(a, file)
+            None => file
+          }
+          if c.args is Some(params) {
+            guard params.to_array()
+              is [
+                {
+                  ty: Name(
+                    constr_id={ id: Ident(name="Int" | "Int32"), .. },
+                    ..
+                  ),
+                  ..
+                },
+              ] &&
+              cattr is None &&
+              carrier is None else {
+              fail(
+                "\{cwhere}: `\{name}::\{ctor}` carries a payload; at most one constructor may hold an `Int` for unknown values",
+              )
+            }
+            carrier = Some(ctor)
+            continue
+          }
+          let cargs = match cattr {
+            Some(a) => Some(value_spec.bind(a, file~))
+            None => None
+          }
+          let given_text = match cargs {
+            Some(a) =>
+              match (a.str("number"), a.str("tag")) {
+                (Some(n), Some(t)) if n != t =>
+                  fail(
+                    "\{cwhere}: `\{ctor}` sets both number=\{n} and tag=\{t}",
+                  )
+                (Some(n), _) => Some(n)
+                (None, Some(t)) => Some(t)
+                (None, None) => None
+              }
+            None => None
+          }
+          let given = match given_text {
+            Some(t) => Some(parse_int(t, cwhere))
+            None => None
+          }
+          let tagged = match c.tag {
+            Some((t, _)) => Some(parse_int(t, cwhere))
+            None => None
+          }
+          let num = match (tagged, given) {
+            (Some(t), Some(g)) if t != g =>
+              fail("\{cwhere}: `\{ctor}` is tagged \{t} but numbered \{g}")
+            (Some(t), _) => t
+            (None, Some(g)) => g
+            (None, None) => next
+          }
+          if values.is_empty() && num != 0 {
+            fail(
+              "\{cwhere}: a proto3 enum's first value must be 0; `\{ctor}` is \{num}",
+            )
+          }
+          if seen.get(num) is Some(other) {
+            fail(
+              "\{cwhere}: `\{ctor}` takes number \{num}, already `\{other}`'s",
+            )
+          }
+          seen[num] = ctor
+          next = num + 1
+          let vname = match cargs {
+            Some(a) =>
+              a
+              .str("name")
+              .unwrap_or(
+                upper_snake(simple_of(proto_name)) + "_" + upper_snake(ctor),
+              )
+            None => upper_snake(simple_of(proto_name)) + "_" + upper_snake(ctor)
+          }
+          values.push({ ctor, proto_name: vname, number: num, })
+        }
+        if values.is_empty() {
+          fail("\{file}: enum `\{name}` has no value")
+        }
+        all_enums.push({ enum_name: name, proto_name, public, values, carrier, })
       }
       _ => ()
     }
   }
-  @quote.join(out)
+
+  let stem = source_file
+    .exact_view(
+      end=if source_file.has_suffix(".mbt") {
+        source_file.length() - 4
+      } else {
+        source_file.length()
+      },
+    )
+    .to_owned()
+  let stem = match stem.rev_find("/") {
+    Some(i) => stem.exact_view(start=i + 1).to_owned()
+    None => stem
+  }
+
+  let top_msgs : Array[String] = []
+  for m in all_msgs {
+    if parent_of(m.proto_name) is None {
+      top_msgs.push(
+        emit_message_proto_expr(
+          m, effective_pkg, all_msgs, all_enums, msg_names, enum_names,
+        ),
+      )
+    }
+  }
+  let top_enums : Array[String] = []
+  for e in all_enums {
+    if parent_of(e.proto_name) is None {
+      top_enums.push(emit_enum_proto_expr(e))
+    }
+  }
+
+  let parts : Array[String] = []
+  parts.push(
+    (
+      $|///|
+      $|pub fn proto_file_descriptor_proto() -> @desc.FileDescriptorProto {
+      $|  @desc.FileDescriptorProto::{
+      $|    name: \{quoted(stem + ".proto")},
+      $|    package_name: \{quoted(effective_pkg)},
+      $|    syntax: "proto3",
+      $|    message_type: [\{top_msgs.join(", ")}],
+      $|    enum_type: [\{top_enums.join(", ")}],
+      $|    service: [],
+      $|    extension: [],
+      $|    dependency: [],
+      $|    public_dependency: [],
+      $|    edition: None,
+      $|    features: @desc.features_auto,
+      $|    options: [],
+      $|  }
+      $|}
+      $|
+      $|///|
+      $|let proto_cached_file : @reflect.FileDescriptor = @desc.build_file(proto_file_descriptor_proto()) catch {
+      $|  _ => abort("moonproto: descriptor could not be built")
+      $|}
+      $|
+      $|///|
+      $|pub fn proto_file_descriptor() -> @reflect.FileDescriptor {
+      $|  proto_cached_file
+      $|}
+      $|
+      $|///|
+      $|fn proto_find_in(items : Array[@reflect.MessageDescriptor], name : String) -> @reflect.MessageDescriptor? {
+      $|  for item in items {
+      $|    if item.full_name == name {
+      $|      return Some(item)
+      $|    }
+      $|    match proto_find_in(item.nested_messages, name) {
+      $|      Some(found) => return Some(found)
+      $|      None => ()
+      $|    }
+      $|  }
+      $|  None
+      $|}
+      $|
+      $|///|
+      $|fn proto_find_message(name : String) -> @reflect.MessageDescriptor {
+      $|  match proto_find_in(proto_cached_file.messages, name) {
+      $|    Some(found) => found
+      $|    None => abort("moonproto: missing " + name)
+      $|  }
+      $|}
+    ),
+  )
+
+  for e in all_enums {
+    parts.push(emit_enum_impl(e))
+  }
+  for m in all_msgs {
+    parts.push(emit_message_impl(m, effective_pkg))
+  }
+
+  @quote.items(parts.join("\n\n")).render()
 }

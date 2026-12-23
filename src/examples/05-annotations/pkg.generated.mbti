@@ -1,0 +1,102 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonproto/examples/05-annotations"
+
+import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
+}
+
+// Values
+pub fn proto_file_descriptor() -> @reflect.FileDescriptor
+
+pub fn proto_file_descriptor_proto() -> @desc.FileDescriptorProto
+
+// Errors
+
+// Types and methods
+pub struct Badge {
+  mut label : String
+}
+pub fn Badge::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn Badge::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn Badge::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn Badge::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn Badge::fresh(Self) -> Self
+pub fn Badge::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Badge::get_unknown(Self) -> @reflect.RawFields
+pub fn Badge::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn Badge::is_valid(Self) -> Bool
+pub fn Badge::message_type(Self) -> &@reflect.MessageType
+pub fn Badge::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Badge::new() -> Self
+pub fn Badge::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Badge::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Badge::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Badge::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn Badge::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn Badge::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for Badge
+pub impl @reflect.Message for Badge
+
+pub struct BadgeType {
+  marker : Unit
+}
+pub fn BadgeType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn BadgeType::new() -> Self
+pub fn BadgeType::new_message(Self) -> &@reflect.Message
+pub fn BadgeType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for BadgeType
+
+#derive(Eq)
+pub enum Role {
+  Guest
+  Admin
+}
+pub fn Role::code(Self) -> Int32
+pub fn Role::of(Int32) -> Self
+
+pub struct User {
+  mut id : Int64
+  mut name : String
+  mut nickname : String?
+  mut role : Role
+  mut badge : Badge?
+  mut bare : Badge
+  tags : Array[String]
+  extras : Map[String, Int64]
+  cached : Bool
+}
+pub fn User::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn User::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn User::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn User::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn User::fresh(Self) -> Self
+pub fn User::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn User::get_unknown(Self) -> @reflect.RawFields
+pub fn User::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn User::is_valid(Self) -> Bool
+pub fn User::message_type(Self) -> &@reflect.MessageType
+pub fn User::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn User::new() -> Self
+pub fn User::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn User::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn User::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn User::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn User::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn User::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for User
+pub impl @reflect.Message for User
+
+pub struct UserType {
+  marker : Unit
+}
+pub fn UserType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn UserType::new() -> Self
+pub fn UserType::new_message(Self) -> &@reflect.Message
+pub fn UserType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for UserType
+
+// Type aliases
+
+// Traits

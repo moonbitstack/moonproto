@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonproto/desc"
 
 import {
@@ -8,7 +8,19 @@ import {
 // Values
 pub fn build_file(FileDescriptorProto) -> @reflect.FileDescriptor raise Refused
 
+pub fn decode_file_proto(BytesView) -> FileDescriptorProto raise Refused
+
+pub fn decode_file_set(BytesView) -> Array[@reflect.FileDescriptor] raise Refused
+
+pub fn encode_file(@reflect.FileDescriptor) -> Bytes
+
+pub fn encode_file_proto(FileDescriptorProto) -> Bytes
+
+pub fn encode_file_set(Array[@reflect.FileDescriptor]) -> Bytes
+
 pub let features_auto : Features
+
+pub fn file_source(@reflect.FileDescriptor) -> String
 
 pub fn to_file_descriptor_proto(@reflect.FileDescriptor) -> FileDescriptorProto
 

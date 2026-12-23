@@ -1,0 +1,11 @@
+// End-to-end runnable example for `#proto.*` compile-time codegen.
+pkgtype(kind: "executable")
+
+formatter(ignore: [ "user.g.mbt" ])
+
+import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/json",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
+}

@@ -1,11 +1,14 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonproto/parser"
 
 import {
   "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/reflect",
 }
 
 // Values
+pub fn compile_files(Array[(String, String)]) -> Array[@reflect.FileDescriptor] raise Refused
+
 pub fn parse(String, String) -> @desc.FileDescriptorProto raise Refused
 
 // Errors

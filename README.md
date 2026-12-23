@@ -44,7 +44,9 @@ A few numbers that describe the current shape of the library:
 | `known` | the well-known types; a thin layer over `known/google/protobuf`, which the plugin generated |
 | `parser` | the `.proto` language: proto2, proto3 and editions, messages, maps, oneofs, groups, enums, services, reserved and extension ranges, features and custom options |
 | `gen` | the plugin protocol and the MoonBit code generator: a request in, generated files out |
+| `codegen` | `#proto.message`, `#proto.enum`, `#proto.field`, `#proto.skip`, and `#proto.value` compile-time derivation backed by `moonast` |
 | `conformance` | the conformance protocol: read one format, write another, report the error |
+| `cmd/proto` | the `#proto.*` annotation generator CLI (`--check` supported) |
 | `cmd/protoc-gen-mbt` | the `protoc` plugin binary |
 | `cmd/conformance-mbt` | the conformance testee: 4-byte length frames on standard input and output |
 | `cmd/interop-mbt` | the MoonBit half of the bidirectional interop program |

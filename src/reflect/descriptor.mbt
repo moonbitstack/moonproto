@@ -284,6 +284,57 @@ pub fn FileDescriptor::name(self : FileDescriptor) -> String {
 }
 
 ///|
+/// Service names declared in this file, qualified with `package_name` when set.
+pub fn FileDescriptor::service_names(self : FileDescriptor) -> Array[String] {
+  let out : Array[String] = []
+  for service in self.services {
+    out.push(service.full_name)
+  }
+  out
+}
+
+///|
+fn push_message_symbols(
+  message : MessageDescriptor,
+  out : Array[String],
+) -> Unit {
+  out.push(message.full_name)
+  for nested in message.nested_messages {
+    push_message_symbols(nested, out)
+  }
+  for item in message.nested_enums {
+    out.push(item.full_name)
+  }
+  for ext in message.nested_extensions {
+    out.push(ext.full_name)
+  }
+}
+
+///|
+/// Every symbol declared in this file (messages, nested messages, enums,
+/// extensions, services, and `Service.Method`), qualified without a leading
+/// dot as gRPC Server Reflection indexes them.
+pub fn FileDescriptor::symbols(self : FileDescriptor) -> Array[String] {
+  let out : Array[String] = []
+  for message in self.messages {
+    push_message_symbols(message, out)
+  }
+  for item in self.enums {
+    out.push(item.full_name)
+  }
+  for ext in self.extensions {
+    out.push(ext.full_name)
+  }
+  for service in self.services {
+    out.push(service.full_name)
+    for m in service.methods {
+      out.push(m.full_name)
+    }
+  }
+  out
+}
+
+///|
 /// A qualified name built from a package and a short name.
 pub fn qualify(package_name : String, name : String) -> String {
   if package_name.length() == 0 {
