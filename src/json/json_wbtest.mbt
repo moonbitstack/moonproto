@@ -374,3 +374,53 @@ test "JSON refuses a required field that is unset" {
   }
   assert_eq(text, "{}")
 }
+
+///|
+test "JSON encodes and decodes an enum registered only in global_types" {
+  let enum_desc : @reflect.EnumDescriptor = {
+    name: "Color",
+    full_name: "onlytypes.Color",
+    values: [
+      {
+        name: "COLOR_UNSPECIFIED",
+        full_name: "onlytypes.COLOR_UNSPECIFIED",
+        number: 0,
+      },
+      { name: "COLOR_GREEN", full_name: "onlytypes.COLOR_GREEN", number: 2, },
+    ],
+    closed: false,
+    file_path: "onlytypes.proto",
+  }
+  @reflect.global_types.register_enum(@dynamic.new_enum_type(enum_desc)) catch {
+    _ => ()
+  }
+  let field : @reflect.FieldDescriptor = {
+    ..make_field(1, "color", @reflect.Enum, None, "onlytypes.Paint"),
+    enum_type: Some("onlytypes.Color"),
+  }
+  let desc : @reflect.MessageDescriptor = {
+    name: "Paint",
+    full_name: "onlytypes.Paint",
+    syntax: @reflect.Proto3,
+    fields: [field],
+    oneofs: [],
+    is_map_entry: false,
+    reserved_names: [],
+    reserved_ranges: [],
+    required_numbers: [],
+    extension_ranges: [],
+    nested_messages: [],
+    nested_enums: [],
+    nested_extensions: [],
+    file_path: "onlytypes.proto",
+    map_key: None,
+    map_value: None,
+  }
+  let msg = @dynamic.Message::new(desc)
+  msg.set(field, @reflect.Enum(2))
+  let text = encode(msg)
+  assert_eq(text, "{\"color\":\"COLOR_GREEN\"}")
+  let back = @dynamic.Message::new(desc)
+  decode(text, back)
+  assert_eq(back.get(field).enum_number(), 2)
+}

@@ -406,6 +406,18 @@ fn float_json(value : Double) -> @cjson.Json {
 }
 
 ///|
+fn find_enum_desc(name : String) -> @reflect.EnumDescriptor? {
+  match @reflect.global_files.find_enum_by_name(name) {
+    Some(desc) => Some(desc)
+    None =>
+      match @reflect.global_types.find_enum_by_name(name) {
+        Some(enum_type) => Some(enum_type.descriptor())
+        None => None
+      }
+  }
+}
+
+///|
 fn enum_to_json(
   field : @reflect.FieldDescriptor,
   number : Int32,
@@ -416,7 +428,7 @@ fn enum_to_json(
   }
   match field.enum_type {
     Some(name) =>
-      match @reflect.global_files.find_enum_by_name(name) {
+      match find_enum_desc(name) {
         Some(desc) =>
           match desc.value_by_number(number) {
             Some(value) => @cjson.Json::string(value.name)
@@ -957,7 +969,22 @@ fn field_from_json(
         Some(key) => key
         None => raise BadValue(field.name)
       }
-      map.set(key, json_to_value(value_field, pair.1, opts, depth))
+      if value_field.kind.is_message() {
+        if pair.1 is @cjson.Json::Null {
+          raise Syntax("expected a message for " + value_field.name)
+        }
+        let nested = map.new_value()
+        if !nested.is_valid() {
+          match value_field.message_type {
+            Some(name) => raise NoType(name)
+            None => raise BadValue(value_field.name)
+          }
+        }
+        message_from_json(nested.message(), pair.1, opts, depth + 1)
+        map.set(key, nested)
+      } else {
+        map.set(key, json_to_value(value_field, pair.1, opts, depth))
+      }
     }
     return
   }
@@ -968,7 +995,22 @@ fn field_from_json(
     }
     let list = message.mutable(field).list()
     for item in items {
-      list.append(json_to_value(field, item, opts, depth))
+      if field.kind.is_message() {
+        if item is @cjson.Json::Null {
+          raise Syntax("expected a message for " + field.name)
+        }
+        let nested = list.new_element()
+        if !nested.is_valid() {
+          match field.message_type {
+            Some(name) => raise NoType(name)
+            None => raise BadValue(field.name)
+          }
+        }
+        message_from_json(nested.message(), item, opts, depth + 1)
+        list.append(nested)
+      } else {
+        list.append(json_to_value(field, item, opts, depth))
+      }
     }
     return
   }
@@ -1248,7 +1290,7 @@ fn enum_from_json(
     @cjson.Json::String(name) =>
       match field.enum_type {
         Some(enum_name) =>
-          match @reflect.global_files.find_enum_by_name(enum_name) {
+          match find_enum_desc(enum_name) {
             Some(desc) =>
               match desc.value_by_name(name) {
                 Some(item) => @reflect.Enum(item.number)

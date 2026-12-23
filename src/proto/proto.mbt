@@ -729,6 +729,22 @@ fn decode_field(
       return next
     }
     check_wire(field, wire_type, expected_wire(field))
+    if field.kind.is_message() {
+      let list = message.mutable(field).list()
+      let item = list.new_element()
+      let (body, next) = if wire_type == @wire.StartGroup {
+        @wire.consume_group(bytes, field.number, at~, limit=end) catch {
+          err => raise Wire(err)
+        }
+      } else {
+        @wire.consume_bytes(bytes, at~, limit=end) catch {
+          err => raise Wire(err)
+        }
+      }
+      decode_message(item.message(), body, 0, body.length(), depth + 1, opts)
+      list.append(item)
+      return next
+    }
     let (value, next) = decode_value(
       field, wire_type, bytes, at, end, depth, opts,
     )
@@ -830,8 +846,9 @@ fn decode_map_entry(
     Some(value) => value
     None => return
   }
+  let map = message.mutable(field).map()
   let mut key : @reflect.Value = @reflect.default_for(key_field)
-  let mut value : @reflect.Value = @reflect.new_field_value(value_field)
+  let mut value : @reflect.Value = map.new_value()
   let mut at = 0
   while at < body.length() {
     let (number, wire_type, next) = @wire.consume_tag(
@@ -885,7 +902,7 @@ fn decode_map_entry(
     }
   }
   match key.map_key() {
-    Some(map_key) => message.mutable(field).map().set(map_key, value)
+    Some(map_key) => map.set(map_key, value)
     None => ()
   }
 }

@@ -480,3 +480,297 @@ test "an extend block in a .proto becomes an extension on the wire" {
     None => abort("extension dropped")
   }
 }
+
+///|
+struct UnregChild {
+  mut name : String
+  mut unknown_fields : Bytes
+}
+
+///|
+struct UnregParent {
+  children : Array[UnregChild]
+  by_key : Map[String, UnregChild]
+  mut unknown_fields : Bytes
+}
+
+///|
+fn unreg_child_desc() -> @reflect.MessageDescriptor {
+  message_descriptor("unreg.Child", [scalar_field(1, "name", @reflect.String)])
+}
+
+///|
+fn unreg_parent_desc() -> @reflect.MessageDescriptor {
+  let child_type = "unreg.Child"
+  let key_f = make_field(
+    1,
+    "key",
+    @reflect.String,
+    @reflect.Optional,
+    false,
+    false,
+    None,
+    None,
+    None,
+    "unreg.Parent.ByKeyEntry",
+  )
+  let val_f = make_field(
+    2,
+    "value",
+    @reflect.Message,
+    @reflect.Optional,
+    false,
+    false,
+    Some(child_type),
+    None,
+    None,
+    "unreg.Parent.ByKeyEntry",
+  )
+  let entry_desc = message_descriptor("unreg.Parent.ByKeyEntry", [key_f, val_f])
+  let children_f = make_field(
+    1,
+    "children",
+    @reflect.Message,
+    @reflect.Repeated,
+    false,
+    false,
+    Some(child_type),
+    None,
+    None,
+    "unreg.Parent",
+  )
+  let map_f : @reflect.FieldDescriptor = {
+    ..make_field(
+      2,
+      "by_key",
+      @reflect.Message,
+      @reflect.Repeated,
+      false,
+      true,
+      Some("unreg.Parent.ByKeyEntry"),
+      None,
+      None,
+      "unreg.Parent",
+    ),
+    map_key_field: Some(key_f),
+    map_value_field: Some(val_f),
+  }
+  {
+    ..message_descriptor("unreg.Parent", [children_f, map_f]),
+    nested_messages: [entry_desc],
+  }
+}
+
+///|
+impl @reflect.Message for UnregChild with fn descriptor(_self) {
+  unreg_child_desc()
+}
+
+///|
+impl @reflect.Message for UnregChild with fn message_type(_self) {
+  abort("unused")
+}
+
+///|
+impl @reflect.Message for UnregChild with fn is_valid(_self) {
+  true
+}
+
+///|
+impl @reflect.Message for UnregChild with fn range(self, f) {
+  let field = unreg_child_desc().fields[0]
+  if self.name.length() > 0 {
+    ignore(f(field, @reflect.String(self.name)))
+  }
+}
+
+///|
+impl @reflect.Message for UnregChild with fn range_extensions(_self, _f) {
+  ()
+}
+
+///|
+impl @reflect.Message for UnregChild with fn has(self, field) {
+  field.number == 1 && self.name.length() > 0
+}
+
+///|
+impl @reflect.Message for UnregChild with fn clear(self, field) {
+  if field.number == 1 {
+    self.name = ""
+  }
+}
+
+///|
+impl @reflect.Message for UnregChild with fn get(self, field) {
+  if field.number == 1 {
+    @reflect.String(self.name)
+  } else {
+    @reflect.default_for(field)
+  }
+}
+
+///|
+impl @reflect.Message for UnregChild with fn set(self, field, value) {
+  if field.number == 1 {
+    self.name = value.string()
+  }
+}
+
+///|
+impl @reflect.Message for UnregChild with fn mutable(self, field) {
+  @reflect.Message::get(self, field)
+}
+
+///|
+impl @reflect.Message for UnregChild with fn new_field(_self, field) {
+  @reflect.new_field_value(field)
+}
+
+///|
+impl @reflect.Message for UnregChild with fn which_oneof(_self, _o) {
+  None
+}
+
+///|
+impl @reflect.Message for UnregChild with fn get_unknown(self) {
+  @reflect.RawFields::from_bytes(self.unknown_fields)
+}
+
+///|
+impl @reflect.Message for UnregChild with fn set_unknown(self, raw) {
+  self.unknown_fields = raw.bytes()
+}
+
+///|
+fn unreg_child_elem() -> @reflect.Element[UnregChild] {
+  @reflect.message_element(
+    v => @reflect.Message(v as &@reflect.Message),
+    () => { name: "", unknown_fields: b"", },
+    (v, m) => merge(v, m),
+  )
+}
+
+///|
+impl @reflect.Message for UnregParent with fn descriptor(_self) {
+  unreg_parent_desc()
+}
+
+///|
+impl @reflect.Message for UnregParent with fn message_type(_self) {
+  abort("unused")
+}
+
+///|
+impl @reflect.Message for UnregParent with fn is_valid(_self) {
+  true
+}
+
+///|
+impl @reflect.Message for UnregParent with fn range(self, f) {
+  let desc = unreg_parent_desc()
+  if self.children.length() > 0 {
+    if !f(desc.fields[0], @reflect.Message::get(self, desc.fields[0])) {
+      return
+    }
+  }
+  if self.by_key.length() > 0 {
+    ignore(f(desc.fields[1], @reflect.Message::get(self, desc.fields[1])))
+  }
+}
+
+///|
+impl @reflect.Message for UnregParent with fn range_extensions(_self, _f) {
+  ()
+}
+
+///|
+impl @reflect.Message for UnregParent with fn has(self, field) {
+  match field.number {
+    1 => self.children.length() > 0
+    2 => self.by_key.length() > 0
+    _ => false
+  }
+}
+
+///|
+impl @reflect.Message for UnregParent with fn clear(self, field) {
+  match field.number {
+    1 => self.children.clear()
+    2 => self.by_key.clear()
+    _ => ()
+  }
+}
+
+///|
+impl @reflect.Message for UnregParent with fn get(self, field) {
+  match field.number {
+    1 =>
+      @reflect.ListView(@reflect.list_view(self.children, unreg_child_elem()))
+    2 =>
+      @reflect.MapView(
+        @reflect.map_view(
+          self.by_key,
+          k => @reflect.MapKey::String(k),
+          k => k.string(),
+          unreg_child_elem(),
+        ),
+      )
+    _ => @reflect.default_for(field)
+  }
+}
+
+///|
+impl @reflect.Message for UnregParent with fn set(self, field, value) {
+  match field.number {
+    1 => @reflect.assign_list(self.children, value.list(), unreg_child_elem())
+    2 =>
+      @reflect.assign_map(
+        self.by_key,
+        value.map(),
+        k => k.string(),
+        unreg_child_elem(),
+      )
+    _ => ()
+  }
+}
+
+///|
+impl @reflect.Message for UnregParent with fn mutable(self, field) {
+  @reflect.Message::get(self, field)
+}
+
+///|
+impl @reflect.Message for UnregParent with fn new_field(_self, field) {
+  @reflect.new_field_value(field)
+}
+
+///|
+impl @reflect.Message for UnregParent with fn which_oneof(_self, _o) {
+  None
+}
+
+///|
+impl @reflect.Message for UnregParent with fn get_unknown(self) {
+  @reflect.RawFields::from_bytes(self.unknown_fields)
+}
+
+///|
+impl @reflect.Message for UnregParent with fn set_unknown(self, raw) {
+  self.unknown_fields = raw.bytes()
+}
+
+///|
+test "repeated and map message fields decode without global_types registration" {
+  let parent : UnregParent = {
+    children: [{ name: "alpha", unknown_fields: b"", }],
+    by_key: { "k": { name: "beta", unknown_fields: b"", } },
+    unknown_fields: b"",
+  }
+  let bytes = encode(parent)
+  let back : UnregParent = { children: [], by_key: {}, unknown_fields: b"", }
+  decode(bytes, back)
+  assert_eq(back.children.length(), 1)
+  assert_eq(back.children[0].name, "alpha")
+  assert_eq(back.by_key["k"].name, "beta")
+}
