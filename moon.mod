@@ -1,6 +1,6 @@
 name = "moonbitstack/moonproto"
 
-version = "0.4.2"
+version = "0.4.3"
 
 readme = "README.md"
 
@@ -56,6 +56,6 @@ import {
   "moonbitlang/parser@0.4.9",
   "moonbitstack/moonast@0.4.0",
   "moonbitstack/moonbase@0.7.0",
-  "moonbitstack/moonjson@0.6.0",
+  "moonbitstack/moonjson@0.6.1",
   "moonbitstack/moonvar@0.4.0",
 }
