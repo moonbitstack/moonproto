@@ -44,7 +44,7 @@
   <aside class="rail" aria-label="Packages">
     <div class="rail-group">
       <b>Packages</b>
-      <a href="#pkg-wire"><span class="n">38</span> wire</a>
+      <a href="#pkg-wire"><span class="n">77</span> wire</a>
       <a href="#pkg-reflect"><span class="n">170</span> reflect</a>
       <a href="#pkg-proto"><span class="n">22</span> proto</a>
       <a href="#pkg-json"><span class="n">12</span> json</a>
@@ -77,6 +77,18 @@
         </div>
       </details>
       <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">Reader</span><span class="sdoc">Stateful decoder over a protobuf wire byte buffer</span></summary>
+        <div class="sym-body">
+          <p>Stateful decoder over a protobuf wire byte buffer. Tracks position and the most recently read field number so unknown deprecated groups can be skipped.</p><pre class="sig">type Reader</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">Writer</span><span class="sdoc">Stateful encoder over the protobuf wire format</span></summary>
+        <div class="sym-body">
+          <p>Stateful encoder over the protobuf wire format. Writes tagged fields and raw packed scalar elements into an internal buffer.</p><pre class="sig">type Writer</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind enum">enum</span><span class="sname">WireType</span><span class="sdoc">The five wire types a tag&#x27;s low three bits select</span></summary>
         <div class="sym-body">
           <p>The five wire types a tag&#x27;s low three bits select. The two group types are deprecated but still appear in proto2 messages, so they are decoded rather than rejected.</p><pre class="sig">pub(all) enum WireType</pre><div>Varint</div><div>Fixed64</div><div>LengthDelimited</div><div>StartGroup</div><div>EndGroup</div><div>Fixed32</div>
@@ -92,6 +104,108 @@
         <summary><span class="kind type">type</span><span class="sname">FieldNumber</span></summary>
         <div class="sym-body">
           <pre class="sig">pub type FieldNumber = Int32</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::eof</span><span class="sdoc">Return whether the reader has reached the end of its buffer.</span></summary>
+        <div class="sym-body">
+          <p>Return whether the reader has reached the end of its buffer.</p><pre class="sig">pub fn Reader::eof(Self) -&gt; Bool</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::new</span><span class="sdoc">Create an empty wire writer.</span></summary>
+        <div class="sym-body">
+          <p>Create an empty wire writer.</p><pre class="sig">pub fn Reader::new(Bytes) -&gt; Self</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_bool</span><span class="sdoc">Read a varint-encoded `bool` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `bool` value.</p><pre class="sig">pub fn Reader::read_bool(Self) -&gt; Bool raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_bytes</span><span class="sdoc">Read a length-delimited byte slice as an owned `Bytes` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited byte slice as an owned `Bytes` value.</p><pre class="sig">pub fn Reader::read_bytes(Self) -&gt; Bytes raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_fixed32</span><span class="sdoc">Read a little-endian 32-bit fixed value.</span></summary>
+        <div class="sym-body">
+          <p>Read a little-endian 32-bit fixed value.</p><pre class="sig">pub fn Reader::read_fixed32(Self) -&gt; UInt32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_fixed64</span><span class="sdoc">Read a little-endian 64-bit fixed value.</span></summary>
+        <div class="sym-body">
+          <p>Read a little-endian 64-bit fixed value.</p><pre class="sig">pub fn Reader::read_fixed64(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_int32</span><span class="sdoc">Read a varint-encoded `int32` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `int32` value.</p><pre class="sig">pub fn Reader::read_int32(Self) -&gt; Int32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_int64</span><span class="sdoc">Read a varint-encoded `int64` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `int64` value.</p><pre class="sig">pub fn Reader::read_int64(Self) -&gt; Int64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_len_delim</span><span class="sdoc">Read a length-delimited payload (alias of `read_bytes` for nested messages and packed runs).</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited payload (alias of `read_bytes` for nested messages and packed runs).</p><pre class="sig">pub fn Reader::read_len_delim(Self) -&gt; Bytes raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_sint32</span><span class="sdoc">Read a zig-zag encoded `sint32` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a zig-zag encoded `sint32` value.</p><pre class="sig">pub fn Reader::read_sint32(Self) -&gt; Int32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_sint64</span><span class="sdoc">Read a zig-zag encoded `sint64` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a zig-zag encoded `sint64` value.</p><pre class="sig">pub fn Reader::read_sint64(Self) -&gt; Int64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_string</span><span class="sdoc">Read a length-delimited UTF-8 string value.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited UTF-8 string value.</p><pre class="sig">pub fn Reader::read_string(Self) -&gt; String raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_tag</span><span class="sdoc">Read the next `(field_number, wire_type)` tag and advance the cursor.</span></summary>
+        <div class="sym-body">
+          <p>Read the next `(field_number, wire_type)` tag and advance the cursor.</p><pre class="sig">pub fn Reader::read_tag(Self) -&gt; (Int32, WireType) raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_uint32</span><span class="sdoc">Read a varint-encoded `uint32` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `uint32` value.</p><pre class="sig">pub fn Reader::read_uint32(Self) -&gt; UInt32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_uint64</span><span class="sdoc">Read a varint-encoded `uint64` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `uint64` value.</p><pre class="sig">pub fn Reader::read_uint64(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::read_varint</span><span class="sdoc">Read a base-128 unsigned varint and advance the cursor.</span></summary>
+        <div class="sym-body">
+          <p>Read a base-128 unsigned varint and advance the cursor.</p><pre class="sig">pub fn Reader::read_varint(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Reader::skip</span><span class="sdoc">Skip an unknown field payload of the given `wire` type without allocating copies.</span></summary>
+        <div class="sym-body">
+          <p>Skip an unknown field payload of the given `wire` type without allocating copies.</p><pre class="sig">pub fn Reader::skip(Self, WireType) -&gt; Unit raise Refused</pre>
         </div>
       </details>
       <details class="sym">
@@ -128,6 +242,126 @@
         <summary><span class="kind fn">fn</span><span class="sname">WireType::of</span><span class="sdoc">The wire type for a tag&#x27;s low three bits, or `None` when the value is not a wire type at all.</span></summary>
         <div class="sym-body">
           <p>The wire type for a tag&#x27;s low three bits, or `None` when the value is not a wire type at all.</p><pre class="sig">pub fn WireType::of(Int32) -&gt; Self?</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::bool_</span><span class="sdoc">Write a tagged `bool` field as a varint.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `bool` field as a varint.</p><pre class="sig">pub fn Writer::bool_(Self, Int32, Bool) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::bytes_</span><span class="sdoc">Write a tagged `bytes` field as a length-delimited payload.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `bytes` field as a length-delimited payload.</p><pre class="sig">pub fn Writer::bytes_(Self, Int32, Bytes) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::double_</span><span class="sdoc">Write a tagged `double` field as IEEE-754 little-endian 64-bit bits.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `double` field as IEEE-754 little-endian 64-bit bits.</p><pre class="sig">pub fn Writer::double_(Self, Int32, Double) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::enum_</span><span class="sdoc">Write a tagged enum field as a varint.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged enum field as a varint.</p><pre class="sig">pub fn Writer::enum_(Self, Int32, Int32) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::fixed32</span><span class="sdoc">Write a tagged `fixed32` field.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `fixed32` field.</p><pre class="sig">pub fn Writer::fixed32(Self, Int32, UInt32) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::fixed64</span><span class="sdoc">Write a tagged `fixed64` field.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `fixed64` field.</p><pre class="sig">pub fn Writer::fixed64(Self, Int32, UInt64) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::float_</span><span class="sdoc">Write a tagged `float` field as IEEE-754 little-endian 32-bit bits.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `float` field as IEEE-754 little-endian 32-bit bits.</p><pre class="sig">pub fn Writer::float_(Self, Int32, Float) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::int32</span><span class="sdoc">Write a tagged `int32` field as a varint.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `int32` field as a varint.</p><pre class="sig">pub fn Writer::int32(Self, Int32, Int32) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::int64</span><span class="sdoc">Write a tagged `int64` field as a varint.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `int64` field as a varint.</p><pre class="sig">pub fn Writer::int64(Self, Int32, Int64) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::message_</span><span class="sdoc">Write a tagged embedded message payload as a length-delimited field.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged embedded message payload as a length-delimited field.</p><pre class="sig">pub fn Writer::message_(Self, Int32, Bytes) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::new</span><span class="sdoc">Create an empty wire writer.</span></summary>
+        <div class="sym-body">
+          <p>Create an empty wire writer.</p><pre class="sig">pub fn Writer::new() -&gt; Self</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::sint32</span><span class="sdoc">Write a tagged zig-zag encoded `sint32` field.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged zig-zag encoded `sint32` field.</p><pre class="sig">pub fn Writer::sint32(Self, Int32, Int32) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::sint64</span><span class="sdoc">Write a tagged zig-zag encoded `sint64` field.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged zig-zag encoded `sint64` field.</p><pre class="sig">pub fn Writer::sint64(Self, Int32, Int64) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::string_</span><span class="sdoc">Write a tagged UTF-8 `string` field as a length-delimited payload.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged UTF-8 `string` field as a length-delimited payload.</p><pre class="sig">pub fn Writer::string_(Self, Int32, String) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::to_bytes</span><span class="sdoc">Return the encoded bytes accumulated in this writer.</span></summary>
+        <div class="sym-body">
+          <p>Return the encoded bytes accumulated in this writer.</p><pre class="sig">pub fn Writer::to_bytes(Self) -&gt; Bytes</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::uint32</span><span class="sdoc">Write a tagged `uint32` field as a varint.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `uint32` field as a varint.</p><pre class="sig">pub fn Writer::uint32(Self, Int32, UInt32) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::uint64</span><span class="sdoc">Write a tagged `uint64` field as a varint.</span></summary>
+        <div class="sym-body">
+          <p>Write a tagged `uint64` field as a varint.</p><pre class="sig">pub fn Writer::uint64(Self, Int32, UInt64) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::write_fixed32</span><span class="sdoc">Append an untagged little-endian 32-bit value (used for packed repeated fields).</span></summary>
+        <div class="sym-body">
+          <p>Append an untagged little-endian 32-bit value (used for packed repeated fields).</p><pre class="sig">pub fn Writer::write_fixed32(Self, UInt32) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::write_fixed64</span><span class="sdoc">Append an untagged little-endian 64-bit value (used for packed repeated fields).</span></summary>
+        <div class="sym-body">
+          <p>Append an untagged little-endian 64-bit value (used for packed repeated fields).</p><pre class="sig">pub fn Writer::write_fixed64(Self, UInt64) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Writer::write_varint</span><span class="sdoc">Append an untagged base-128 varint (used for packed repeated fields).</span></summary>
+        <div class="sym-body">
+          <p>Append an untagged base-128 varint (used for packed repeated fields).</p><pre class="sig">pub fn Writer::write_varint(Self, UInt64) -&gt; Unit</pre>
         </div>
       </details>
       <details class="sym">

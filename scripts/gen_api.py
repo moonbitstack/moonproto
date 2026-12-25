@@ -107,6 +107,16 @@ def parse_mbti(path: Path) -> list[dict]:
             })
             i += 1
             continue
+        bare = re.match(r"^type(?:\[[^\]]*\])?\s+([A-Za-z_]\w*)\s*$", line)
+        if bare:
+            symbols.append({
+                "kind": "struct",
+                "name": bare.group(1),
+                "sig": line.strip(),
+                "body": [],
+            })
+            i += 1
+            continue
         match = re.match(
             r"^pub(?:\(all\)|\(open\))?\s+(fn|let|const|struct|enum|suberror|trait)(\[[^\]]*\])?\s+"
             r"([A-Za-z_][\w]*(?:::[A-Za-z_][\w]*)?)",
@@ -130,7 +140,11 @@ def parse_mbti(path: Path) -> list[dict]:
     # Every declaration the interface lists has to reach the page, or the
     # reference is short by an item nobody notices is missing. `pub(all)` and
     # `pub(open)` count as declarations too.
-    listed = sum(1 for line in lines if re.match(r"^pub[\s(]", line))
+    listed = sum(
+        1
+        for line in lines
+        if re.match(r"^(?:pub[\s(]|type(?:\[[^\]]*\])?\s+[A-Za-z_]\w*\s*$)", line)
+    )
     if listed != len(symbols):
         raise SystemExit(
             f"{path.relative_to(ROOT)}: {listed} public declarations, "

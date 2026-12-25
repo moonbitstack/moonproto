@@ -3,6 +3,7 @@
 // https://protobuf.dev/programming-guides/encoding/
 
 import {
+  "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonvar/fixed",
   "moonbitstack/moonvar/leb128",
