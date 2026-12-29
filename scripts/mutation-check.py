@@ -35,7 +35,7 @@ class Mutation:
 MUTATIONS = [
     Mutation(
         name="varint ten-octet limit",
-        path="src/wire/wire.mbt",
+        path="src/wire/codec.mbt",
         edits=[
             (
                 "  if used == 10 && b[at + 9].to_uint64() > 1UL {\n"
@@ -54,7 +54,7 @@ MUTATIONS = [
     ),
     Mutation(
         name="unknown-field preservation",
-        path="src/proto/proto.mbt",
+        path="src/proto/decode.mbt",
         edits=[
             ("if !opts.discard_unknown {", "if opts.discard_unknown {"),
         ],
@@ -65,7 +65,7 @@ MUTATIONS = [
     ),
     Mutation(
         name="int64 as a JSON string",
-        path="src/json/json.mbt",
+        path="src/json/encode.mbt",
         edits=[
             (
                 "@reflect.Int64 | @reflect.Sint64 | @reflect.Sfixed64 =>\n"
@@ -116,7 +116,7 @@ MUTATIONS = [
     ),
     Mutation(
         name="a field named twice is refused",
-        path="src/json/json.mbt",
+        path="src/json/decode.mbt",
         edits=[
             (
                 '    if number == field.number {\n'
@@ -130,7 +130,7 @@ MUTATIONS = [
     ),
     Mutation(
         name="a repeated member name is refused",
-        path="src/json/json.mbt",
+        path="src/json/options.mbt",
         edits=[
             ("  duplicates: @moonjson.Reject,", "  duplicates: @moonjson.Last,"),
         ],
@@ -138,7 +138,7 @@ MUTATIONS = [
     ),
     Mutation(
         name="bytes take either base64 alphabet",
-        path="src/json/json.mbt",
+        path="src/json/value.mbt",
         edits=[
             ("@base64.decode_any(text) catch {", "@base64.decode(text) catch {"),
         ],
@@ -146,7 +146,7 @@ MUTATIONS = [
     ),
     Mutation(
         name="a packed field is written packed",
-        path="src/desc/desc.mbt",
+        path="src/desc/field.mbt",
         edits=[("      1 => true\n      2 => false", "      1 => false\n      2 => false")],
         expect=[
             "a proto2 field declared packed is written as one length-delimited run",
