@@ -4,7 +4,9 @@
 
 import {
   "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonvar/fixed",
   "moonbitstack/moonvar/leb128",
+  "moonbitstack/moonvar/slice",
 }

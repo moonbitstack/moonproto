@@ -44,17 +44,17 @@
   <aside class="rail" aria-label="Packages">
     <div class="rail-group">
       <b>Packages</b>
-      <a href="#pkg-wire"><span class="n">77</span> wire</a>
+      <a href="#pkg-wire"><span class="n">111</span> wire</a>
       <a href="#pkg-reflect"><span class="n">170</span> reflect</a>
       <a href="#pkg-proto"><span class="n">22</span> proto</a>
       <a href="#pkg-json"><span class="n">12</span> json</a>
       <a href="#pkg-text"><span class="n">10</span> text</a>
       <a href="#pkg-delim"><span class="n">21</span> delim</a>
       <a href="#pkg-dynamic"><span class="n">45</span> dynamic</a>
-      <a href="#pkg-desc"><span class="n">25</span> desc</a>
-      <a href="#pkg-parser"><span class="n">6</span> parser</a>
+      <a href="#pkg-desc"><span class="n">29</span> desc</a>
+      <a href="#pkg-parser"><span class="n">9</span> parser</a>
       <a href="#pkg-gen"><span class="n">21</span> gen</a>
-      <a href="#pkg-known"><span class="n">5</span> known</a>
+      <a href="#pkg-known"><span class="n">24</span> known</a>
       <a href="#pkg-conformance"><span class="n">6</span> conformance</a>
       <a href="#pkg-codegen"><span class="n">3</span> codegen</a>
     </div>
@@ -80,6 +80,18 @@
         <summary><span class="kind struct">struct</span><span class="sname">Reader</span><span class="sdoc">Stateful decoder over a protobuf wire byte buffer</span></summary>
         <div class="sym-body">
           <p>Stateful decoder over a protobuf wire byte buffer. Tracks position and the most recently read field number so unknown deprecated groups can be skipped.</p><pre class="sig">type Reader</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">SourceReader</span><span class="sdoc">Segmented wire decoder over an `&amp;@moonvar/slice.ByteSource` for streaming large messages with…</span></summary>
+        <div class="sym-body">
+          <p>Segmented wire decoder over an `&amp;@moonvar/slice.ByteSource` for streaming large messages without materializing the entire source up front.</p><pre class="sig">pub struct SourceReader</pre><div>source : &amp;@slice.ByteSource</div><div>mut pos : Int64</div><div>end : Int64</div><div>mut last_field : Int32</div><div>limits : Limits</div>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">ViewReader</span><span class="sdoc">Zero-copy protobuf wire decoder over a `BytesView`</span></summary>
+        <div class="sym-body">
+          <p>Zero-copy protobuf wire decoder over a `BytesView`. Slices returned by `read_view`, `read_message_view` and `skip_view` alias the input buffer without copying payload bytes.</p><pre class="sig">pub struct ViewReader</pre><div>data : BytesView</div><div>mut pos : Int32</div><div>end : Int32</div><div>mut last_field : Int32</div><div>limits : Limits</div>
         </div>
       </details>
       <details class="sym">
@@ -218,6 +230,198 @@
         <summary><span class="kind fn">fn</span><span class="sname">Refused::to_string</span></summary>
         <div class="sym-body">
           <pre class="sig">pub fn Refused::to_string(Self) -&gt; String</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::eof</span><span class="sdoc">Return whether the reader has reached the end of its buffer.</span></summary>
+        <div class="sym-body">
+          <p>Return whether the reader has reached the end of its buffer.</p><pre class="sig">pub fn SourceReader::eof(Self) -&gt; Bool</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::new</span><span class="sdoc">Create an empty wire writer.</span></summary>
+        <div class="sym-body">
+          <p>Create an empty wire writer.</p><pre class="sig">pub fn SourceReader::new(&amp;@slice.ByteSource, limits? : Limits) -&gt; Self</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::pos</span><span class="sdoc">Return the current byte offset in the input view.</span></summary>
+        <div class="sym-body">
+          <p>Return the current byte offset in the input view.</p><pre class="sig">pub fn SourceReader::pos(Self) -&gt; Int64</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_bytes</span><span class="sdoc">Read a length-delimited byte slice as an owned `Bytes` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited byte slice as an owned `Bytes` value.</p><pre class="sig">pub fn SourceReader::read_bytes(Self) -&gt; Bytes raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_exact</span><span class="sdoc">Read exactly `count` bytes starting at `self.pos` into an owned `Bytes`.</span></summary>
+        <div class="sym-body">
+          <p>Read exactly `count` bytes starting at `self.pos` into an owned `Bytes`.</p><pre class="sig">pub fn SourceReader::read_exact(Self, Int32) -&gt; Bytes raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_fixed32</span><span class="sdoc">Read a little-endian 32-bit fixed value.</span></summary>
+        <div class="sym-body">
+          <p>Read a little-endian 32-bit fixed value.</p><pre class="sig">pub fn SourceReader::read_fixed32(Self) -&gt; UInt32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_fixed64</span><span class="sdoc">Read a little-endian 64-bit fixed value.</span></summary>
+        <div class="sym-body">
+          <p>Read a little-endian 64-bit fixed value.</p><pre class="sig">pub fn SourceReader::read_fixed64(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_string</span><span class="sdoc">Read a length-delimited UTF-8 string value.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited UTF-8 string value.</p><pre class="sig">pub fn SourceReader::read_string(Self) -&gt; String raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_tag</span><span class="sdoc">Read the next `(field_number, wire_type)` tag and advance the cursor.</span></summary>
+        <div class="sym-body">
+          <p>Read the next `(field_number, wire_type)` tag and advance the cursor.</p><pre class="sig">pub fn SourceReader::read_tag(Self) -&gt; (Int32, WireType) raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::read_varint</span><span class="sdoc">Read a base-128 unsigned varint and advance the cursor.</span></summary>
+        <div class="sym-body">
+          <p>Read a base-128 unsigned varint and advance the cursor.</p><pre class="sig">pub fn SourceReader::read_varint(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">SourceReader::remaining</span><span class="sdoc">Return the number of unread bytes remaining.</span></summary>
+        <div class="sym-body">
+          <p>Return the number of unread bytes remaining.</p><pre class="sig">pub fn SourceReader::remaining(Self) -&gt; Int64</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::eof</span><span class="sdoc">Return whether the reader has reached the end of its buffer.</span></summary>
+        <div class="sym-body">
+          <p>Return whether the reader has reached the end of its buffer.</p><pre class="sig">pub fn ViewReader::eof(Self) -&gt; Bool</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::new</span><span class="sdoc">Create an empty wire writer.</span></summary>
+        <div class="sym-body">
+          <p>Create an empty wire writer.</p><pre class="sig">pub fn ViewReader::new(BytesView, limits? : Limits) -&gt; Self</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::pos</span><span class="sdoc">Return the current byte offset in the input view.</span></summary>
+        <div class="sym-body">
+          <p>Return the current byte offset in the input view.</p><pre class="sig">pub fn ViewReader::pos(Self) -&gt; Int32</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_bool</span><span class="sdoc">Read a varint-encoded `bool` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `bool` value.</p><pre class="sig">pub fn ViewReader::read_bool(Self) -&gt; Bool raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_bytes</span><span class="sdoc">Read a length-delimited byte slice as an owned `Bytes` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited byte slice as an owned `Bytes` value.</p><pre class="sig">pub fn ViewReader::read_bytes(Self) -&gt; Bytes raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_fixed32</span><span class="sdoc">Read a little-endian 32-bit fixed value.</span></summary>
+        <div class="sym-body">
+          <p>Read a little-endian 32-bit fixed value.</p><pre class="sig">pub fn ViewReader::read_fixed32(Self) -&gt; UInt32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_fixed64</span><span class="sdoc">Read a little-endian 64-bit fixed value.</span></summary>
+        <div class="sym-body">
+          <p>Read a little-endian 64-bit fixed value.</p><pre class="sig">pub fn ViewReader::read_fixed64(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_int32</span><span class="sdoc">Read a varint-encoded `int32` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `int32` value.</p><pre class="sig">pub fn ViewReader::read_int32(Self) -&gt; Int32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_int64</span><span class="sdoc">Read a varint-encoded `int64` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `int64` value.</p><pre class="sig">pub fn ViewReader::read_int64(Self) -&gt; Int64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_message_view</span><span class="sdoc">Read a length-delimited payload as a nested `ViewReader` without copying.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited payload as a nested `ViewReader` without copying.</p><pre class="sig">pub fn ViewReader::read_message_view(Self) -&gt; Self raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_sint32</span><span class="sdoc">Read a zig-zag encoded `sint32` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a zig-zag encoded `sint32` value.</p><pre class="sig">pub fn ViewReader::read_sint32(Self) -&gt; Int32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_sint64</span><span class="sdoc">Read a zig-zag encoded `sint64` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a zig-zag encoded `sint64` value.</p><pre class="sig">pub fn ViewReader::read_sint64(Self) -&gt; Int64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_string</span><span class="sdoc">Read a length-delimited UTF-8 string value.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited UTF-8 string value.</p><pre class="sig">pub fn ViewReader::read_string(Self) -&gt; String raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_tag</span><span class="sdoc">Read the next `(field_number, wire_type)` tag and advance the cursor.</span></summary>
+        <div class="sym-body">
+          <p>Read the next `(field_number, wire_type)` tag and advance the cursor.</p><pre class="sig">pub fn ViewReader::read_tag(Self) -&gt; (Int32, WireType) raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_uint32</span><span class="sdoc">Read a varint-encoded `uint32` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `uint32` value.</p><pre class="sig">pub fn ViewReader::read_uint32(Self) -&gt; UInt32 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_uint64</span><span class="sdoc">Read a varint-encoded `uint64` value.</span></summary>
+        <div class="sym-body">
+          <p>Read a varint-encoded `uint64` value.</p><pre class="sig">pub fn ViewReader::read_uint64(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_varint</span><span class="sdoc">Read a base-128 unsigned varint and advance the cursor.</span></summary>
+        <div class="sym-body">
+          <p>Read a base-128 unsigned varint and advance the cursor.</p><pre class="sig">pub fn ViewReader::read_varint(Self) -&gt; UInt64 raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::read_view</span><span class="sdoc">Read a length-delimited payload as a zero-copy `BytesView`.</span></summary>
+        <div class="sym-body">
+          <p>Read a length-delimited payload as a zero-copy `BytesView`.</p><pre class="sig">pub fn ViewReader::read_view(Self) -&gt; BytesView raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::remaining</span><span class="sdoc">Return the number of unread bytes remaining.</span></summary>
+        <div class="sym-body">
+          <p>Return the number of unread bytes remaining.</p><pre class="sig">pub fn ViewReader::remaining(Self) -&gt; Int32</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::skip</span><span class="sdoc">Skip an unknown field payload of the given `wire` type without allocating copies.</span></summary>
+        <div class="sym-body">
+          <p>Skip an unknown field payload of the given `wire` type without allocating copies.</p><pre class="sig">pub fn ViewReader::skip(Self, WireType) -&gt; Unit raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">ViewReader::skip_view</span><span class="sdoc">Skip an unknown field payload of the given `wire` type and return the raw skipped slice (excl…</span></summary>
+        <div class="sym-body">
+          <p>Skip an unknown field payload of the given `wire` type and return the raw skipped slice (excluding the tag) without allocating copies.</p><pre class="sig">pub fn ViewReader::skip_view(Self, WireType) -&gt; BytesView raise Refused</pre>
         </div>
       </details>
       <details class="sym">
@@ -1641,15 +1845,15 @@
         </div>
       </details>
       <details class="sym">
-        <summary><span class="kind fn">fn</span><span class="sname">has_extension</span><span class="sdoc">Whether the message carries a value for `extension`</span></summary>
+        <summary><span class="kind fn">fn</span><span class="sname">has_extension</span><span class="sdoc">field and only its descriptor&#x27;s origin differs.</span></summary>
         <div class="sym-body">
-          <p>Whether the message carries a value for `extension`. An extension is a field with a flag, so it is read and written through the same path as a declared field and only its descriptor&#x27;s origin differs.</p><pre class="sig">pub fn[M : @reflect.Message] has_extension(M, &amp;@reflect.ExtensionType) -&gt; Bool</pre>
+          <p>field and only its descriptor&#x27;s origin differs.</p><pre class="sig">pub fn[M : @reflect.Message] has_extension(M, &amp;@reflect.ExtensionType) -&gt; Bool</pre>
         </div>
       </details>
       <details class="sym">
-        <summary><span class="kind fn">fn</span><span class="sname">merge</span><span class="sdoc">Merge `source` into `destination`: a repeated field is appended to, a map is merged key by ke…</span></summary>
+        <summary><span class="kind fn">fn</span><span class="sname">merge</span><span class="sdoc">presence replaces what was there.</span></summary>
         <div class="sym-body">
-          <p>Merge `source` into `destination`: a repeated field is appended to, a map is merged key by key, a nested message is merged recursively, and a scalar with presence replaces what was there.</p><pre class="sig">pub fn[M : @reflect.Message] merge(M, &amp;@reflect.Message) -&gt; Unit</pre>
+          <p>presence replaces what was there.</p><pre class="sig">pub fn[M : @reflect.Message] merge(M, &amp;@reflect.Message) -&gt; Unit</pre>
         </div>
       </details>
       <details class="sym">
@@ -1997,9 +2201,9 @@
         </div>
       </details>
       <details class="sym">
-        <summary><span class="kind struct">struct</span><span class="sname">MessageType</span><span class="sdoc">The type of a dynamic message: the descriptor and a constructor, so a value reached through r…</span></summary>
+        <summary><span class="kind struct">struct</span><span class="sname">MessageType</span><span class="sdoc">reached through reflection can build a nested message of the same type.</span></summary>
         <div class="sym-body">
-          <p>The type of a dynamic message: the descriptor and a constructor, so a value reached through reflection can build a nested message of the same type.</p><pre class="sig">pub struct MessageType</pre><div>desc : @reflect.MessageDescriptor</div>
+          <p>reached through reflection can build a nested message of the same type.</p><pre class="sig">pub struct MessageType</pre><div>desc : @reflect.MessageDescriptor</div>
         </div>
       </details>
       <details class="sym">
@@ -2320,6 +2524,12 @@
         </div>
       </details>
       <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">Features::validate</span><span class="sdoc">Validate that every feature code in `self` is within the legal range for the given edition (`…</span></summary>
+        <div class="sym-body">
+          <p>Validate that every feature code in `self` is within the legal range for the given edition (`&quot;2023&quot;` or `&quot;2024&quot;`).</p><pre class="sig">pub fn Features::validate(Self, edition? : String) -&gt; Unit raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind fn">fn</span><span class="sname">Refused::output</span></summary>
         <div class="sym-body">
           <pre class="sig">pub fn Refused::output(Self, &amp;Logger) -&gt; Unit</pre>
@@ -2332,9 +2542,9 @@
         </div>
       </details>
       <details class="sym">
-        <summary><span class="kind fn">fn</span><span class="sname">build_file</span><span class="sdoc">Build a runtime file descriptor from the proto form</span></summary>
+        <summary><span class="kind fn">fn</span><span class="sname">build_file</span><span class="sdoc">refused rather than left dangling.</span></summary>
         <div class="sym-body">
-          <p>Build a runtime file descriptor from the proto form. Type references are resolved against the file&#x27;s own declarations, an edition&#x27;s features are resolved from the innermost scope outward, and a name that does not resolve is refused rather than left dangling.</p><pre class="sig">pub fn build_file(FileDescriptorProto) -&gt; @reflect.FileDescriptor raise Refused</pre>
+          <p>refused rather than left dangling.</p><pre class="sig">pub fn build_file(FileDescriptorProto) -&gt; @reflect.FileDescriptor raise Refused</pre>
         </div>
       </details>
       <details class="sym">
@@ -2347,6 +2557,12 @@
         <summary><span class="kind fn">fn</span><span class="sname">decode_file_set</span><span class="sdoc">Decode a `FileDescriptorSet` into runtime `FileDescriptor`s.</span></summary>
         <div class="sym-body">
           <p>Decode a `FileDescriptorSet` into runtime `FileDescriptor`s.</p><pre class="sig">pub fn decode_file_set(BytesView) -&gt; Array[@reflect.FileDescriptor] raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">edition_defaults</span><span class="sdoc">Return the default `Features` for a named protobuf edition (`&quot;2023&quot;` or `&quot;2024&quot;`)</span></summary>
+        <div class="sym-body">
+          <p>Return the default `Features` for a named protobuf edition (`&quot;2023&quot;` or `&quot;2024&quot;`). Unknown editions return `None`.</p><pre class="sig">pub fn edition_defaults(String) -&gt; Features?</pre>
         </div>
       </details>
       <details class="sym">
@@ -2386,6 +2602,18 @@
         </div>
       </details>
       <details class="sym">
+        <summary><span class="kind let">let</span><span class="sname">features_2023</span><span class="sdoc">Protobuf Edition `2023` default feature set: explicit presence, open enums, packed repeated,…</span></summary>
+        <div class="sym-body">
+          <p>Protobuf Edition `2023` default feature set: explicit presence, open enums, packed repeated, length-prefixed messages, verified UTF-8, and standard JSON format.</p><pre class="sig">pub let features_2023 : Features</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind let">let</span><span class="sname">features_2024</span><span class="sdoc">Protobuf Edition `2024` default feature set</span></summary>
+        <div class="sym-body">
+          <p>Protobuf Edition `2024` default feature set. Edition 2024 retains Edition 2023 wire defaults while tightening symbol visibility, naming, and feature-value validation.</p><pre class="sig">pub let features_2024 : Features</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind let">let</span><span class="sname">features_auto</span><span class="sdoc">Every feature left to inherit, which is what a file written without any `features.*` option m…</span></summary>
         <div class="sym-body">
           <p>Every feature left to inherit, which is what a file written without any `features.*` option means.</p><pre class="sig">pub let features_auto : Features</pre>
@@ -2402,6 +2630,18 @@
       <div class="pkg-title"><h1>parser</h1></div>
       <p class="pkg-path">moonbitstack/moonproto/parser</p>
       <p style="color: var(--ink-2); max-width: 62ch; margin: 0 0 24px">The .proto language: proto2, proto3 and editions.</p>
+      <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">Comment</span><span class="sdoc">A captured leading or trailing comment attached to a `.proto` source line.</span></summary>
+        <div class="sym-body">
+          <p>A captured leading or trailing comment attached to a `.proto` source line.</p><pre class="sig">pub(all) struct Comment</pre><div>span : SourceSpan</div><div>text : String</div><div>trailing : Bool</div>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind struct">struct</span><span class="sname">SourceSpan</span><span class="sdoc">1-based source location span within a `.proto` file.</span></summary>
+        <div class="sym-body">
+          <p>1-based source location span within a `.proto` file.</p><pre class="sig">pub(all) struct SourceSpan</pre><div>start_line : Int32</div><div>start_col : Int32</div><div>end_line : Int32</div><div>end_col : Int32</div>
+        </div>
+      </details>
       <details class="sym">
         <summary><span class="kind suberror">suberror</span><span class="sname">Refused</span></summary>
         <div class="sym-body">
@@ -2430,6 +2670,12 @@
         <summary><span class="kind fn">fn</span><span class="sname">parse</span><span class="sdoc">Parse one `.proto` file.</span></summary>
         <div class="sym-body">
           <p>Parse one `.proto` file.</p><pre class="sig">pub fn parse(String, String) -&gt; @desc.FileDescriptorProto raise Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">scan_comments</span><span class="sdoc">Scan a `.proto` source text and return every line (`//...`) and block (`/*...*/`) comment wit…</span></summary>
+        <div class="sym-body">
+          <p>Scan a `.proto` source text and return every line (`//...`) and block (`/*...*/`) comment with its exact 1-based line/column span.</p><pre class="sig">pub fn scan_comments(StringView) -&gt; Array[Comment]</pre>
         </div>
       </details>
       <details class="sym">
@@ -2516,9 +2762,9 @@
         </div>
       </details>
       <details class="sym">
-        <summary><span class="kind fn">fn</span><span class="sname">emit_message</span><span class="sdoc">Emit one message: the struct, its constructor, its accessors, its oneofs and its reflective i…</span></summary>
+        <summary><span class="kind fn">fn</span><span class="sname">emit_message</span><span class="sdoc">its reflective implementation.</span></summary>
         <div class="sym-body">
-          <p>Emit one message: the struct, its constructor, its accessors, its oneofs and its reflective implementation.</p><pre class="sig">pub fn emit_message(@reflect.MessageDescriptor, String, String, Naming, @buffer.Buffer) -&gt; Unit raise Refused</pre>
+          <p>its reflective implementation.</p><pre class="sig">pub fn emit_message(@reflect.MessageDescriptor, String, String, Naming, @buffer.Buffer) -&gt; Unit raise Refused</pre>
         </div>
       </details>
       <details class="sym">
@@ -2575,9 +2821,57 @@
       <p class="pkg-path">moonbitstack/moonproto/known</p>
       <p style="color: var(--ink-2); max-width: 62ch; margin: 0 0 24px">The well-known types, generated from the schemas protobuf ships.</p>
       <details class="sym">
+        <summary><span class="kind suberror">suberror</span><span class="sname">PackError</span><span class="sdoc">Errors returned by WKT pack/unpack and `FieldMask` helpers.</span></summary>
+        <div class="sym-body">
+          <p>Errors returned by WKT pack/unpack and `FieldMask` helpers.</p><pre class="sig">pub(all) suberror PackError</pre><div>TypeMismatch(expected~ : String, got~ : String)</div><div>Proto(@proto.Refused)</div><div>InvalidTime(String)</div>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">PackError::output</span></summary>
+        <div class="sym-body">
+          <pre class="sig">pub fn PackError::output(Self, &amp;Logger) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">PackError::to_string</span></summary>
+        <div class="sym-body">
+          <pre class="sig">pub fn PackError::to_string(Self) -&gt; String</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">any_matches</span><span class="sdoc">Return whether `any` encodes a message whose full name matches `target`.</span></summary>
+        <div class="sym-body">
+          <p>Return whether `any` encodes a message whose full name matches `target`.</p><pre class="sig">pub fn[M : @reflect.Message] any_matches(@protobuf.Any, M) -&gt; Bool</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">any_pack</span><span class="sdoc">Pack any `@reflect.Message` into a `google.protobuf.Any`.</span></summary>
+        <div class="sym-body">
+          <p>Pack any `@reflect.Message` into a `google.protobuf.Any`.</p><pre class="sig">pub fn[M : @reflect.Message] any_pack(M, url_prefix? : String) -&gt; @protobuf.Any raise PackError</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">any_unpack_into</span><span class="sdoc">Unpack a `google.protobuf.Any` into `target` if its type URL matches.</span></summary>
+        <div class="sym-body">
+          <p>Unpack a `google.protobuf.Any` into `target` if its type URL matches.</p><pre class="sig">pub fn[M : @reflect.Message] any_unpack_into(@protobuf.Any, M) -&gt; Unit raise PackError</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind fn">fn</span><span class="sname">descriptor_file</span><span class="sdoc">`descriptor.proto`, which carries the descriptor messages themselves.</span></summary>
         <div class="sym-body">
           <p>`descriptor.proto`, which carries the descriptor messages themselves.</p><pre class="sig">pub fn descriptor_file() -&gt; @reflect.FileDescriptor raise @desc.Refused</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">duration_from_nanos</span><span class="sdoc">Build a `google.protobuf.Duration` from nanoseconds.</span></summary>
+        <div class="sym-body">
+          <p>Build a `google.protobuf.Duration` from nanoseconds.</p><pre class="sig">pub fn duration_from_nanos(Int64) -&gt; @protobuf.Duration</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">duration_to_nanos</span><span class="sdoc">Convert a `google.protobuf.Duration` to nanoseconds.</span></summary>
+        <div class="sym-body">
+          <p>Convert a `google.protobuf.Duration` to nanoseconds.</p><pre class="sig">pub fn duration_to_nanos(@protobuf.Duration) -&gt; Int64</pre>
         </div>
       </details>
       <details class="sym">
@@ -2593,15 +2887,81 @@
         </div>
       </details>
       <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">mask_intersect</span><span class="sdoc">Set intersection of two `FieldMask`s, returned normalized.</span></summary>
+        <div class="sym-body">
+          <p>Set intersection of two `FieldMask`s, returned normalized.</p><pre class="sig">pub fn mask_intersect(@protobuf.FieldMask, @protobuf.FieldMask) -&gt; @protobuf.FieldMask</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">mask_merge</span><span class="sdoc">Merge only the fields selected by `mask` from `src` into `dst`, leaving unselected sibling fi…</span></summary>
+        <div class="sym-body">
+          <p>Merge only the fields selected by `mask` from `src` into `dst`, leaving unselected sibling fields untouched.</p><pre class="sig">pub fn[M : @reflect.Message] mask_merge(@protobuf.FieldMask, M, M) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">mask_normalize</span><span class="sdoc">Build a normalized `google.protobuf.FieldMask`.</span></summary>
+        <div class="sym-body">
+          <p>Build a normalized `google.protobuf.FieldMask`.</p><pre class="sig">pub fn mask_normalize(@protobuf.FieldMask) -&gt; @protobuf.FieldMask</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">mask_prune</span><span class="sdoc">Clear every field in `msg` that is not selected by `mask`.</span></summary>
+        <div class="sym-body">
+          <p>Clear every field in `msg` that is not selected by `mask`.</p><pre class="sig">pub fn[M : @reflect.Message] mask_prune(@protobuf.FieldMask, M) -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">mask_subtract</span><span class="sdoc">Set difference `a \ b` of two `FieldMask`s, returned normalized.</span></summary>
+        <div class="sym-body">
+          <p>Set difference `a \ b` of two `FieldMask`s, returned normalized.</p><pre class="sig">pub fn mask_subtract(@protobuf.FieldMask, @protobuf.FieldMask) -&gt; @protobuf.FieldMask</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">mask_union</span><span class="sdoc">Set union of two `FieldMask`s, returned normalized.</span></summary>
+        <div class="sym-body">
+          <p>Set union of two `FieldMask`s, returned normalized.</p><pre class="sig">pub fn mask_union(@protobuf.FieldMask, @protobuf.FieldMask) -&gt; @protobuf.FieldMask</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind fn">fn</span><span class="sname">message_descriptor</span><span class="sdoc">Look a message up by its qualified name.</span></summary>
         <div class="sym-body">
           <p>Look a message up by its qualified name.</p><pre class="sig">pub fn message_descriptor(String) -&gt; @reflect.MessageDescriptor? raise @desc.Refused</pre>
         </div>
       </details>
       <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">normalize_paths</span><span class="sdoc">Normalize a list of field mask paths: trim empties, sort lexicographically, deduplicate, and…</span></summary>
+        <div class="sym-body">
+          <p>Normalize a list of field mask paths: trim empties, sort lexicographically, deduplicate, and drop paths already covered by a parent prefix. Idempotent: `normalize_paths(normalize_paths(p)) == normalize_paths(p)`.</p><pre class="sig">pub fn normalize_paths(Array[String]) -&gt; Array[String]</pre>
+        </div>
+      </details>
+      <details class="sym">
         <summary><span class="kind fn">fn</span><span class="sname">register_all</span><span class="sdoc">Register every well-known type, so the codecs can resolve a message by name</span></summary>
         <div class="sym-body">
           <p>Register every well-known type, so the codecs can resolve a message by name. Registering twice is harmless. The well-known types are ordinary generated messages and nothing about them is special-cased in the message model: `Any` keeps its payload as bytes and only the JSON and text encoders expand it, and the canonical forms of `Timestamp` and `Duration` live in the encoders, keyed by full name.</p><pre class="sig">pub fn register_all() -&gt; Unit</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">timestamp_from_nanos</span><span class="sdoc">Build a `google.protobuf.Timestamp` from Unix epoch nanoseconds.</span></summary>
+        <div class="sym-body">
+          <p>Build a `google.protobuf.Timestamp` from Unix epoch nanoseconds.</p><pre class="sig">pub fn timestamp_from_nanos(Int64) -&gt; @protobuf.Timestamp</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">timestamp_to_nanos</span><span class="sdoc">Convert a `google.protobuf.Timestamp` to Unix epoch nanoseconds.</span></summary>
+        <div class="sym-body">
+          <p>Convert a `google.protobuf.Timestamp` to Unix epoch nanoseconds.</p><pre class="sig">pub fn timestamp_to_nanos(@protobuf.Timestamp) -&gt; Int64</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind fn">fn</span><span class="sname">type_url_name</span><span class="sdoc">Extract the fully-qualified message name after the last `/` in a type URL.</span></summary>
+        <div class="sym-body">
+          <p>Extract the fully-qualified message name after the last `/` in a type URL.</p><pre class="sig">pub fn type_url_name(String) -&gt; String</pre>
+        </div>
+      </details>
+      <details class="sym">
+        <summary><span class="kind impl">impl</span><span class="sname">PackError</span></summary>
+        <div class="sym-body">
+          <pre class="sig">pub impl Show for PackError</pre>
         </div>
       </details>
     </section>
@@ -2653,7 +3013,7 @@
       <details class="sym">
         <summary><span class="kind struct">struct</span><span class="sname">ProtoGenerator</span><span class="sdoc">Generator translating `#proto.message`, `#proto.field`, `#proto.skip`, `#proto.enum`, and `#p…</span></summary>
         <div class="sym-body">
-          <p>Generator translating `#proto.message`, `#proto.field`, `#proto.skip`, `#proto.enum`, and `#proto.value` attributes into `@reflect.Message`, `@reflect.Fresh`, and `@reflect.FileDescriptor` implementations.</p><pre class="sig">pub(all) struct ProtoGenerator</pre>
+          <p>Generator translating `#proto.message`, `#proto.field`, `#proto.skip`, `#proto.enum`, and `#proto.value` attributes into `@reflect.Message`, `@reflect.Fresh`, and `@reflect.FileDescriptor` implementations. Supports `#proto.field(zero_copy=true)` and `#proto.message(edition=&quot;2024&quot;)`.</p><pre class="sig">pub(all) struct ProtoGenerator</pre>
         </div>
       </details>
       <details class="sym">

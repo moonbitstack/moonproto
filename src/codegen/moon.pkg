@@ -7,6 +7,7 @@ import {
   "moonbitlang/core/list",
   "moonbitlang/core/string",
   "moonbitlang/parser/attribute",
+  "moonbitlang/parser/syntax",
   "moonbitstack/moonast/attr",
   "moonbitstack/moonast/gen",
   "moonbitstack/moonast/quote",

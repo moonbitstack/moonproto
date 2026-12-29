@@ -6,10 +6,10 @@ import {
   "moonbitstack/moonproto/desc",
   "moonbitstack/moonproto/dynamic",
   "moonbitstack/moonproto/known/google/protobuf" @gp,
+  "moonbitstack/moonproto/proto",
   "moonbitstack/moonproto/reflect",
 }
 
 import {
   "moonbitstack/moonproto/json",
-  "moonbitstack/moonproto/proto",
 } for "wbtest"

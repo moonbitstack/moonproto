@@ -3,6 +3,8 @@ package "moonbitstack/moonproto/wire"
 
 import {
   "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
@@ -98,7 +100,55 @@ pub fn Reader::read_uint64(Self) -> UInt64 raise Refused
 pub fn Reader::read_varint(Self) -> UInt64 raise Refused
 pub fn Reader::skip(Self, WireType) -> Unit raise Refused
 
-#derive(Eq)
+pub struct SourceReader {
+  source : &@slice.ByteSource
+  mut pos : Int64
+  end : Int64
+  mut last_field : Int32
+  limits : Limits
+}
+pub fn SourceReader::eof(Self) -> Bool
+pub fn SourceReader::new(&@slice.ByteSource, limits? : Limits) -> Self
+pub fn SourceReader::pos(Self) -> Int64
+pub fn SourceReader::read_bytes(Self) -> Bytes raise Refused
+pub fn SourceReader::read_exact(Self, Int32) -> Bytes raise Refused
+pub fn SourceReader::read_fixed32(Self) -> UInt32 raise Refused
+pub fn SourceReader::read_fixed64(Self) -> UInt64 raise Refused
+pub fn SourceReader::read_string(Self) -> String raise Refused
+pub fn SourceReader::read_tag(Self) -> (Int32, WireType) raise Refused
+pub fn SourceReader::read_varint(Self) -> UInt64 raise Refused
+pub fn SourceReader::remaining(Self) -> Int64
+
+pub struct ViewReader {
+  data : BytesView
+  mut pos : Int32
+  end : Int32
+  mut last_field : Int32
+  limits : Limits
+}
+pub fn ViewReader::eof(Self) -> Bool
+pub fn ViewReader::new(BytesView, limits? : Limits) -> Self
+pub fn ViewReader::pos(Self) -> Int32
+pub fn ViewReader::read_bool(Self) -> Bool raise Refused
+pub fn ViewReader::read_bytes(Self) -> Bytes raise Refused
+pub fn ViewReader::read_fixed32(Self) -> UInt32 raise Refused
+pub fn ViewReader::read_fixed64(Self) -> UInt64 raise Refused
+pub fn ViewReader::read_int32(Self) -> Int32 raise Refused
+pub fn ViewReader::read_int64(Self) -> Int64 raise Refused
+pub fn ViewReader::read_message_view(Self) -> Self raise Refused
+pub fn ViewReader::read_sint32(Self) -> Int32 raise Refused
+pub fn ViewReader::read_sint64(Self) -> Int64 raise Refused
+pub fn ViewReader::read_string(Self) -> String raise Refused
+pub fn ViewReader::read_tag(Self) -> (Int32, WireType) raise Refused
+pub fn ViewReader::read_uint32(Self) -> UInt32 raise Refused
+pub fn ViewReader::read_uint64(Self) -> UInt64 raise Refused
+pub fn ViewReader::read_varint(Self) -> UInt64 raise Refused
+pub fn ViewReader::read_view(Self) -> BytesView raise Refused
+pub fn ViewReader::remaining(Self) -> Int32
+pub fn ViewReader::skip(Self, WireType) -> Unit raise Refused
+pub fn ViewReader::skip_view(Self, WireType) -> BytesView raise Refused
+
+#derive(Eq, @debug.Debug)
 pub(all) enum WireType {
   Varint
   Fixed64

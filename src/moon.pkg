@@ -1,3 +1,17 @@
-// The root package carries no code of its own. Every capability lives in a
-// subpackage named after what it does, so a program that wants only the wire
-// format pulls in only that.
+// Root facade for moonproto: zero-implementation re-exports plus the unified
+// @moonknob three-layer Limits policy and self-contained limit error classes.
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonproto/wire",
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/dynamic",
+  "moonbitstack/moonproto/delim",
+  "moonbitstack/moonproto/json",
+  "moonbitstack/moonproto/text",
+  "moonbitstack/moonproto/known",
+  "moonbitstack/moonproto/lint",
+}

@@ -1,3 +1,11 @@
 predicate valid_recursion_depth(depth : Int) {
   depth >= 0 && depth <= 100
 }
+
+predicate valid_wire_code64(code : Int64) {
+  code >= 0L && code <= 5L
+}
+
+predicate valid_field_num64(num : Int64) {
+  num >= 1L && num <= 536870911L
+}

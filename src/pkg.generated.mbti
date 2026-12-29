@@ -1,12 +1,150 @@
 // Generated file, DON'T EDIT IT
 package "moonbitstack/moonproto"
 
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonproto/delim",
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/dynamic",
+  "moonbitstack/moonproto/json",
+  "moonbitstack/moonproto/lint",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/text",
+  "moonbitstack/moonproto/wire",
+}
+
 // Values
+pub fn build_file(@desc.FileDescriptorProto) -> @reflect.FileDescriptor raise @desc.Refused
+
+pub fn check_breaking(against~ : Array[@reflect.FileDescriptor], current~ : Array[@reflect.FileDescriptor], policy? : @lint.Policy) -> Array[@lint.Violation]
+
+pub fn[M : @reflect.Message] check_initialized(M) -> Unit raise @proto.Refused
+
+pub fn[M : @reflect.Message + @reflect.Fresh] clone(M) -> M
+
+pub fn[M : @reflect.Message] decode(BytesView, M, unmarshal_options? : @proto.UnmarshalOptions) -> Unit raise @proto.Refused
+
+pub fn[M : @reflect.Message] encode(M, marshal_options? : @proto.MarshalOptions) -> Bytes raise @proto.Refused
+
+pub fn[M : @reflect.Message] encode_to(@buffer.Buffer, M, marshal_options? : @proto.MarshalOptions) -> Unit raise @proto.Refused
+
+pub fn[M : @reflect.Message] equal(M, M) -> Bool
+
+pub fn file_source(@reflect.FileDescriptor) -> String
+
+pub fn format_proto(StringView) -> String
+
+pub fn lint_files(Array[@reflect.FileDescriptor]) -> Array[@lint.Violation]
+
+pub fn[M : @reflect.Message] merge(M, &@reflect.Message) -> Unit
+
+pub fn register_all() -> Unit
+
+pub fn[M : @reflect.Message] reset(M) -> Unit
+
+pub fn[M : @reflect.Message] size(M) -> Int32
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror LimitsError {
+  DepthExceeded(depth~ : Int32, limit~ : Int32)
+  SizeExceeded(size~ : Int32, limit~ : Int32)
+  Malformed(String)
+}
+pub fn LimitsError::error_class(Self) -> LimitsErrorClass
+pub fn LimitsError::output(Self, &Logger) -> Unit
+pub fn LimitsError::to_string(Self) -> String
+pub impl Show for LimitsError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_depth : Int32
+  max_size : Int32
+  discard_unknown : Bool
+}
+pub fn Limits::check_depth(Self, Int32) -> Unit raise LimitsError
+pub fn Limits::check_size(Self, Int32) -> Unit raise LimitsError
+pub fn Limits::default() -> Self
+pub fn Limits::permissive() -> Self
+#callsite(autofill(loc))
+pub fn Limits::resolve(preset? : Self, options? : Self, max_depth? : Int32, max_size? : Int32, discard_unknown? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn Limits::strict() -> Self
+pub fn Limits::to_unmarshal_options(Self) -> @proto.UnmarshalOptions
+pub fn Limits::to_wire(Self) -> @wire.Limits
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LimitsErrorClass {
+  Exceeded
+  Refused
+}
 
 // Type aliases
+pub using @delim {type BytesReader}
+
+pub using @delim {type BytesWriter}
+
+pub using @dynamic {type Message as DynamicMessage}
+
+pub using @reflect {type EnumDescriptor}
+
+pub using @reflect {type FieldDescriptor}
+
+pub type FieldNumber = Int32
+
+pub using @reflect {type FileDescriptor}
+
+pub using @reflect {type Files}
+
+pub using @json {type MarshalOptions as JsonMarshalOptions}
+
+pub using @json {type UnmarshalOptions as JsonUnmarshalOptions}
+
+pub using @proto {type MarshalOptions}
+
+pub using @reflect {type MessageDescriptor}
+
+pub using @reflect {type RawFields}
+
+pub using @wire {type Reader}
+
+pub using @wire {type SourceReader}
+
+pub using @reflect {type Syntax}
+
+pub using @text {type MarshalOptions as TextMarshalOptions}
+
+pub using @text {type UnmarshalOptions as TextUnmarshalOptions}
+
+pub using @reflect {type Types}
+
+pub using @proto {type UnmarshalOptions}
+
+pub using @wire {type ViewReader}
+
+pub using @lint {type Violation}
+
+pub using @wire {type WireType}
+
+pub using @wire {type Writer}
+
+pub using @reflect {trait Enum}
+
+pub using @reflect {trait EnumType}
+
+pub using @reflect {trait ExtensionType}
+
+pub using @reflect {trait Fresh}
+
+pub using @reflect {trait ListField}
+
+pub using @reflect {trait MapField}
+
+pub using @reflect {trait Message}
+
+pub using @reflect {trait MessageType}
 
 // Traits

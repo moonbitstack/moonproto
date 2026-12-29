@@ -1,0 +1,38 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonproto/lint"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonproto/reflect",
+}
+
+// Values
+pub fn check_breaking(against~ : Array[@reflect.FileDescriptor], current~ : Array[@reflect.FileDescriptor], policy? : Policy) -> Array[Violation]
+
+pub fn format_proto(StringView) -> String
+
+pub fn lint_files(Array[@reflect.FileDescriptor]) -> Array[Violation]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Policy {
+  Wire
+  WireJson
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Violation {
+  rule : String
+  file : String
+  symbol : String
+  message : String
+}
+pub fn Violation::output(Self, &Logger) -> Unit
+pub fn Violation::to_string(Self) -> String
+pub impl Show for Violation
+
+// Type aliases
+
+// Traits

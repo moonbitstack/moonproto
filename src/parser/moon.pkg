@@ -4,6 +4,7 @@
 // https://protobuf.dev/programming-guides/proto3/
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonproto/desc",
   "moonbitstack/moonproto/reflect",

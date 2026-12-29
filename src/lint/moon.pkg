@@ -1,0 +1,12 @@
+// Pure-MoonBit .proto formatter, style linter, and buf-grade wire/JSON
+// breaking-change checker.
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonproto/reflect",
+}
+
+import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/parser",
+} for "wbtest"

@@ -4,9 +4,19 @@ package "moonbitstack/moonproto/laws"
 // Values
 pub fn clamp_recursion_depth(Int32) -> Int32
 
+pub fn edition_feature_merge(Int32, Int32) -> Int32
+
 pub fn remaining_wire_bytes(Int32, Int32) -> Int32
 
+pub fn tag_roundtrip_number(Int64, Int64) -> Int64
+
+pub fn tag_roundtrip_wire_type(Int64, Int64) -> Int64
+
 pub fn valid_field_number(Int32) -> Bool
+
+pub fn zigzag_encode_nonneg(Int32) -> Int32
+
+pub fn zigzag_roundtrip(Int32) -> Int32
 
 // Errors
 

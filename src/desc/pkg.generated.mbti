@@ -12,11 +12,17 @@ pub fn decode_file_proto(BytesView) -> FileDescriptorProto raise Refused
 
 pub fn decode_file_set(BytesView) -> Array[@reflect.FileDescriptor] raise Refused
 
+pub fn edition_defaults(String) -> Features?
+
 pub fn encode_file(@reflect.FileDescriptor) -> Bytes
 
 pub fn encode_file_proto(FileDescriptorProto) -> Bytes
 
 pub fn encode_file_set(Array[@reflect.FileDescriptor]) -> Bytes
+
+pub let features_2023 : Features
+
+pub let features_2024 : Features
 
 pub let features_auto : Features
 
@@ -75,6 +81,7 @@ pub(all) struct Features {
 }
 pub fn Features::merge(Self, Self) -> Self
 pub fn Features::set(Self, String, String) -> Self
+pub fn Features::validate(Self, edition? : String) -> Unit raise Refused
 
 pub(all) struct FieldDescriptorProto {
   name : String

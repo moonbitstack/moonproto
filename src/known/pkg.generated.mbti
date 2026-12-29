@@ -3,21 +3,61 @@ package "moonbitstack/moonproto/known"
 
 import {
   "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/known/google/protobuf",
+  "moonbitstack/moonproto/proto",
   "moonbitstack/moonproto/reflect",
 }
 
 // Values
+pub fn[M : @reflect.Message] any_matches(@protobuf.Any, M) -> Bool
+
+pub fn[M : @reflect.Message] any_pack(M, url_prefix? : String) -> @protobuf.Any raise PackError
+
+pub fn[M : @reflect.Message] any_unpack_into(@protobuf.Any, M) -> Unit raise PackError
+
 pub fn descriptor_file() -> @reflect.FileDescriptor raise @desc.Refused
+
+pub fn duration_from_nanos(Int64) -> @protobuf.Duration
+
+pub fn duration_to_nanos(@protobuf.Duration) -> Int64
 
 pub fn file_descriptor() -> @reflect.FileDescriptor raise @desc.Refused
 
 pub fn files() -> Array[@reflect.FileDescriptor] raise @desc.Refused
 
+pub fn mask_intersect(@protobuf.FieldMask, @protobuf.FieldMask) -> @protobuf.FieldMask
+
+pub fn[M : @reflect.Message] mask_merge(@protobuf.FieldMask, M, M) -> Unit
+
+pub fn mask_normalize(@protobuf.FieldMask) -> @protobuf.FieldMask
+
+pub fn[M : @reflect.Message] mask_prune(@protobuf.FieldMask, M) -> Unit
+
+pub fn mask_subtract(@protobuf.FieldMask, @protobuf.FieldMask) -> @protobuf.FieldMask
+
+pub fn mask_union(@protobuf.FieldMask, @protobuf.FieldMask) -> @protobuf.FieldMask
+
 pub fn message_descriptor(String) -> @reflect.MessageDescriptor? raise @desc.Refused
+
+pub fn normalize_paths(Array[String]) -> Array[String]
 
 pub fn register_all() -> Unit
 
+pub fn timestamp_from_nanos(Int64) -> @protobuf.Timestamp
+
+pub fn timestamp_to_nanos(@protobuf.Timestamp) -> Int64
+
+pub fn type_url_name(String) -> String
+
 // Errors
+pub(all) suberror PackError {
+  TypeMismatch(expected~ : String, got~ : String)
+  Proto(@proto.Refused)
+  InvalidTime(String)
+}
+pub fn PackError::output(Self, &Logger) -> Unit
+pub fn PackError::to_string(Self) -> String
+pub impl Show for PackError
 
 // Types and methods
 
